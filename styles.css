@@ -170,6 +170,30 @@ body {
   font-weight: 700;
 }
 
+.ibs-toggle-bar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 11px 14px;
+  margin-bottom: 16px;
+}
+
+.ibs-toggle-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 0.92rem;
+}
+
+.ibs-toggle-label input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--accent);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
 /* Controls */
 .controls-grid {
   display: grid;
@@ -405,6 +429,113 @@ body {
   border: 1px solid var(--amber-border);
   border-radius: var(--radius-sm);
   padding: 7px 10px;
+}
+
+.ibs-note-box {
+  font-size: 0.83rem;
+  border-radius: var(--radius-sm);
+  padding: 7px 10px;
+  border: 1px solid;
+}
+
+.ibs-note-helpful {
+  background: var(--accent-soft);
+  border-color: #c5ded4;
+  color: var(--accent);
+}
+
+.ibs-note-caution {
+  background: var(--amber-bg);
+  border-color: var(--amber-border);
+  color: var(--amber);
+}
+
+.ibs-note-neutral {
+  background: var(--surface-alt);
+  border-color: var(--border);
+  color: var(--text-muted);
+}
+
+.science-details {
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+  font-size: 0.85rem;
+}
+
+.science-details summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--accent);
+  user-select: none;
+}
+
+.science-details summary:hover {
+  text-decoration: underline;
+}
+
+.science-body {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--text);
+}
+
+.science-body ul {
+  margin: 2px 0 0;
+  padding-right: 18px;
+}
+
+.interactions-section {
+  margin-top: 26px;
+}
+
+.interactions-section h3 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.interactions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 12px;
+}
+
+.interaction-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 13px 15px;
+}
+
+.interaction-card.is-conflict {
+  border-right: 4px solid var(--danger);
+}
+
+.interaction-card.is-caution {
+  border-right: 4px solid var(--amber);
+}
+
+.interaction-card.is-synergy {
+  border-right: 4px solid var(--accent);
+}
+
+.interaction-type {
+  font-size: 0.76rem;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.interaction-title {
+  font-weight: 700;
+  font-size: 0.94rem;
+  margin-bottom: 4px;
+}
+
+.interaction-detail {
+  font-size: 0.86rem;
+  color: var(--text-muted);
 }
 
 .card-footer {

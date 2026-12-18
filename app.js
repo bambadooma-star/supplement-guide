@@ -5,6 +5,7 @@
     selectedSymptoms: new Set(),
     selectedTime: null,
     selectedStomach: "any",
+    ibsMode: true,
     activeTab: "advisor",
     inventory: {},
     takenLog: {}
@@ -45,6 +46,9 @@
       const parsed = JSON.parse(raw);
       state.inventory = { ...defaults, ...(parsed.inventory || {}) };
       state.takenLog = parsed.takenLog || {};
+      if (typeof parsed.ibsMode === "boolean") {
+        state.ibsMode = parsed.ibsMode;
+      }
     } catch {
       state.inventory = defaults;
       state.takenLog = {};
@@ -56,7 +60,8 @@
       STORAGE_KEY,
       JSON.stringify({
         inventory: state.inventory,
-        takenLog: state.takenLog
+        takenLog: state.takenLog,
+        ibsMode: state.ibsMode
       })
     );
   }
@@ -103,6 +108,11 @@
   }
 
   function renderControls() {
+    const ibsCheckbox = document.getElementById("ibs-mode-toggle");
+    if (ibsCheckbox) {
+      ibsCheckbox.checked = state.ibsMode;
+    }
+
     const symptomsGrid = document.getElementById("symptoms-grid");
     symptomsGrid.innerHTML = "";
     SYMPTOMS.forEach((sym) => {
@@ -197,6 +207,15 @@
     const container = document.getElementById("alerts-container");
     container.innerHTML = "";
     const taken = getTakenTodaySet();
+
+    if (state.selectedSymptoms.has("cough_post_viral")) {
+      const box = document.createElement("div");
+      box.className = "alert-box alert-warning";
+      box.innerHTML =
+        "<strong>המלצה רפואית חשובה (שיעול מתמשך + 4 וירוסים בחודשיים):</strong> התוספים תומכים בהתאוששות, אך שיעול שנמשך שבועיים אחרי רצף מחלות ויראליות מצריך בדיקת רופא משפחה (האזנה לריאות, שלילת ברונכיטיס/דלקת ריאות או אסתמה פוסט-ויראלית) ובדיקות דם לוויטמין D, פריטין/ברזל, B12 ואבץ.";
+      container.appendChild(box);
+    }
+
     const hasZincSwanson = recommendedIds.includes("zinc_picolinate") || taken.has("zinc_picolinate");
     const hasMagLife = recommendedIds.includes("magnesium_life") || taken.has("magnesium_life");
 
@@ -207,15 +226,28 @@
       const box = document.createElement("div");
       box.className = "alert-box alert-warning";
       box.innerHTML =
-        "<strong>התראת כפילות אבץ:</strong> אבץ פיקולינט (Swanson, 22 מ\"ג) ומגנזיום ביסגליצינאט + אבץ של Life מכילים שניהם אבץ. מומלץ לא לקחת את שניהם באותו יום (אלא אם בדקת על התווית של Life שהמינון המשולב בטוח עבורך).";
+        "<strong>התראת כפילות אבץ:</strong> אבץ פיקולינט (Swanson, 22 מ\"ג) ומגנזיום ביסגליצינאט + אבץ של Life מכילים שניהם אבץ. אין ליטול את שניהם באותו יום כדי למנוע עודף אבץ, גירוי מעי וירידה בספיגת נחושת.";
       container.appendChild(box);
+    }
+
+    if (state.ibsMode || state.selectedSymptoms.has("ibs_flare")) {
+      const cautionItems = recommendedIds
+        .map((id) => SUPPLEMENTS.find((s) => s.id === id))
+        .filter((s) => s && s.ibsStatus === "caution");
+      if (cautionItems.length > 0) {
+        const names = cautionItems.map((s) => s.name).join(" · ");
+        const box = document.createElement("div");
+        box.className = "alert-box alert-caution";
+        box.innerHTML = `<strong>התאמת IBS (יציאות מרובות):</strong> בתוצאות מופיעים תוספים הדורשים זהירות במעי רגיש (${names}). יש ליטול אותם רק עם ארוחה מוצקה, להמיס אבקות היטב, ובימי שלשול פעיל לשקול דילוג על כורכומין+ביופרין או פיצול מינון.`;
+        container.appendChild(box);
+      }
     }
 
     if (recommendedIds.includes("curcumin")) {
       const box = document.createElement("div");
       box.className = "alert-box alert-caution";
       box.innerHTML =
-        "<strong>שימת לב לביופרין (BioPerine):</strong> כורכומין עם ביופרין מומלץ עם ארוחה שומנית, אך ביופרין עשוי להשפיע על ספיגה של תרופות מרשם מסוימות.";
+        "<strong>שימת לב לביופרין (BioPerine):</strong> כורכומין עם ביופרין מומלץ עם ארוחה שומנית, אך ביופרין עשוי להשפיע על אנזימי כבד המפרקים תרופות מרשם. בנוסף, שילוב עם אומגה 3 וקוורצטין יוצר אפקט מדלל דם קל.";
       container.appendChild(box);
     }
 
@@ -233,6 +265,7 @@
     const isTaken = takenSet.has(supp.id);
     const remaining = Number(state.inventory[supp.id] ?? supp.initialUnits);
     const stomachBadge = getStomachBadge(supp.stomach);
+    const showIbs = state.ibsMode || state.selectedSymptoms.has("ibs_flare");
 
     const card = document.createElement("article");
     card.className = "supp-card" + (isTaken ? " is-taken" : "") + (options.isLater ? " is-later" : "");
@@ -240,6 +273,15 @@
     const matchedLabels = (options.matchedSymptomIds || [])
       .map((sid) => SYMPTOMS.find((s) => s.id === sid)?.label)
       .filter(Boolean);
+
+    const ibsLabelMap = {
+      helpful: "תומך במעי (IBS)",
+      caution: "זהירות ב-IBS",
+      neutral: "עדין לרוב ב-IBS"
+    };
+
+    const synergiesHtml = (supp.synergies || []).map((x) => `<li>${x}</li>`).join("");
+    const conflictsHtml = (supp.conflicts || []).map((x) => `<li>${x}</li>`).join("");
 
     card.innerHTML = `
       <div>
@@ -263,7 +305,22 @@
               : ""
           }
           <div class="detail-line"><strong>אופן נטילה:</strong> ${supp.howToTake}</div>
+          ${
+            showIbs
+              ? `<div class="ibs-note-box ibs-note-${supp.ibsStatus}"><strong>${ibsLabelMap[supp.ibsStatus]}:</strong> ${supp.ibsNote}</div>`
+              : ""
+          }
           <div class="detail-line muted">${supp.notes}</div>
+
+          <details class="science-details">
+            <summary>מנגנון מדעי, ביולוגי, נטורופתי ושילובים</summary>
+            <div class="science-body">
+              <div><strong>ביולוגיה ומדע:</strong> ${supp.scienceMechanism}</div>
+              <div><strong>גישה נטורופתית:</strong> ${supp.naturopathicView}</div>
+              ${synergiesHtml ? `<div><strong>שילובים מועילים:</strong><ul>${synergiesHtml}</ul></div>` : ""}
+              ${conflictsHtml ? `<div><strong>התנגשויות והפרדות:</strong><ul>${conflictsHtml}</ul></div>` : ""}
+            </div>
+          </details>
         </div>
       </div>
 
@@ -321,9 +378,14 @@
       }
     });
 
-    // Sort: higher symptom match first, then higher remaining stock pace priority
     const daysLeft = getDaysLeftToEnd2027();
+    const ibsRank = { helpful: 2, neutral: 1, caution: 0 };
+    const prioritizeIbs = state.selectedSymptoms.has("ibs_flare");
+
     nowList.sort((a, b) => {
+      if (prioritizeIbs && ibsRank[b.supp.ibsStatus] !== ibsRank[a.supp.ibsStatus]) {
+        return ibsRank[b.supp.ibsStatus] - ibsRank[a.supp.ibsStatus];
+      }
       if (b.matchedSymptomIds.length !== a.matchedSymptomIds.length) {
         return b.matchedSymptomIds.length - a.matchedSymptomIds.length;
       }
@@ -402,6 +464,24 @@
       `;
       container.appendChild(slotEl);
     });
+
+    const intGrid = document.getElementById("interactions-grid");
+    if (intGrid) {
+      const labelMap = {
+        conflict: "התנגשות — לא לקחת יחד",
+        caution: "זהירות / הפרדת זמנים",
+        synergy: "שילוב מועיל (סינרגיה)"
+      };
+      intGrid.innerHTML = INTERACTIONS_GUIDE.map(
+        (item) => `
+          <article class="interaction-card is-${item.type}">
+            <div class="interaction-type">${labelMap[item.type]}</div>
+            <div class="interaction-title">${item.title}</div>
+            <div class="interaction-detail">${item.detail}</div>
+          </article>
+        `
+      ).join("");
+    }
   }
 
   function renderInventoryTable(targetId, items) {
@@ -534,6 +614,15 @@
   }
 
   function bindActions() {
+    const ibsToggle = document.getElementById("ibs-mode-toggle");
+    if (ibsToggle) {
+      ibsToggle.addEventListener("change", () => {
+        state.ibsMode = ibsToggle.checked;
+        saveState();
+        renderResults();
+      });
+    }
+
     document.getElementById("clear-symptoms-btn").addEventListener("click", () => {
       state.selectedSymptoms.clear();
       renderControls();
@@ -551,7 +640,8 @@
       const payload = {
         exportedAt: new Date().toISOString(),
         inventory: state.inventory,
-        takenLog: state.takenLog
+        takenLog: state.takenLog,
+        ibsMode: state.ibsMode
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
@@ -574,6 +664,9 @@
           }
           if (parsed.takenLog) {
             state.takenLog = parsed.takenLog;
+          }
+          if (typeof parsed.ibsMode === "boolean") {
+            state.ibsMode = parsed.ibsMode;
           }
           saveState();
           renderAll();

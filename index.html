@@ -33,7 +33,7 @@
     </div>
     <nav class="main-nav container" aria-label="ניווט ראשי">
       <button type="button" class="nav-tab is-active" data-tab="advisor">המלצה להיום</button>
-      <button type="button" class="nav-tab" data-tab="schedule">סדר יום מוצע</button>
+      <button type="button" class="nav-tab" data-tab="schedule">סדר יום והתנגשויות</button>
       <button type="button" class="nav-tab" data-tab="inventory">מלאי ויעד 2027</button>
     </nav>
   </header>
@@ -43,7 +43,14 @@
     <section id="tab-advisor" class="tab-panel is-active" aria-labelledby="advisor-heading">
       <div class="panel-intro">
         <h2 id="advisor-heading">מה לקחת עכשיו?</h2>
-        <p class="muted">ניתן לבחור תסמינים, שעה ביום, מצב קיבה — או שילוב ביניהם. ההמלצות מבוססות רק על 13 התוספים שבמלאי הביתי.</p>
+        <p class="muted">מבוסס על 13 התוספים שבמלאי, בשילוב רציונל מחקרי, ביולוגי ונטורופתי, בדיקת התנגשויות והתאמה למעי רגיש (IBS).</p>
+      </div>
+
+      <div class="ibs-toggle-bar">
+        <label class="ibs-toggle-label">
+          <input type="checkbox" id="ibs-mode-toggle" checked />
+          <span><strong>מצב מעי רגיש (IBS / יציאות מרובות)</strong> — הצג התאמות עדינות לעיכול ואזהרות אוסמוטיות</span>
+        </label>
       </div>
 
       <div class="controls-grid">
@@ -87,13 +94,21 @@
       </div>
     </section>
 
-    <!-- TAB 2: DAILY SCHEDULE -->
+    <!-- TAB 2: DAILY SCHEDULE & INTERACTIONS -->
     <section id="tab-schedule" class="tab-panel" aria-labelledby="schedule-heading">
       <div class="panel-intro">
         <h2 id="schedule-heading">סדר יום מוצע ללא התנגשויות</h2>
-        <p class="muted">חלוקה מאוזנת של כל 13 התוספים לאורך היום לפי ספיגה מיטבית (קיבה ריקה מול ארוחה עם שומן) ומניעת כפילות אבץ.</p>
+        <p class="muted">חלוקה מאוזנת של כל 13 התוספים לאורך היום לפי ספיגה מיטבית, עומס מעי מופחת והפרדת מינרלים מתחרים.</p>
       </div>
       <div id="schedule-list" class="schedule-timeline"></div>
+
+      <div class="interactions-section">
+        <div class="panel-intro">
+          <h3>שילובים מועילים והתנגשויות בין התוספים</h3>
+          <p class="muted">עקרונות מדעיים וביולוגיים למניעת תחרות ספיגה, עומס על המעי וכפילות מינונים.</p>
+        </div>
+        <div id="interactions-grid" class="interactions-grid"></div>
+      </div>
     </section>
 
     <!-- TAB 3: INVENTORY & 2027 GOAL -->
@@ -129,7 +144,7 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p>הנתונים והמעקב נשמרים מקומית בדפדפן שלך בלבד (`localStorage`). האתר מיועד לארגון וניהול מלאי אישי ואינו מהווה ייעוץ רפואי; בכל שילוב עם תרופות מרשם או מצב רפואי יש להיוועץ ברופא.</p>
+      <p>הנתונים והמעקב נשמרים מקומית בדפדפן שלך בלבד (`localStorage`). האתר מיועד לארגון וניהול מלאי אישי ואינו מהווה תחליף לבירור רפואי; במקרה של שיעול מתמשך, מחלות חוזרות או שילוב עם תרופות יש להיוועץ ברופא.</p>
     </div>
   </footer>
 
