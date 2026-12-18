@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>מדריך תוספים אישי ויעד צריכה 2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="header-title-block">
+        <div class="eyebrow">מעקב תוספים אישי | יעד סיום: 31.12.2027</div>
+        <h1>מדריך תוספים אישי</h1>
+      </div>
+      <div class="header-stats" aria-label="נתוני יעד">
+        <div class="kpi-tile">
+          <span class="kpi-label">ימים לסוף 2027</span>
+          <strong class="kpi-value" id="kpi-days-left">--</strong>
+        </div>
+        <div class="kpi-tile">
+          <span class="kpi-label">סוגי תוספים</span>
+          <strong class="kpi-value" id="kpi-total-types">13</strong>
+        </div>
+        <div class="kpi-tile">
+          <span class="kpi-label">נלקחו היום</span>
+          <strong class="kpi-value" id="kpi-taken-today">0</strong>
+        </div>
+      </div>
+    </div>
+    <nav class="main-nav container" aria-label="ניווט ראשי">
+      <button type="button" class="nav-tab is-active" data-tab="advisor">המלצה להיום</button>
+      <button type="button" class="nav-tab" data-tab="schedule">סדר יום מוצע</button>
+      <button type="button" class="nav-tab" data-tab="inventory">מלאי ויעד 2027</button>
+    </nav>
+  </header>
+
+  <main class="container main-content">
+    <!-- TAB 1: ADVISOR -->
+    <section id="tab-advisor" class="tab-panel is-active" aria-labelledby="advisor-heading">
+      <div class="panel-intro">
+        <h2 id="advisor-heading">מה לקחת עכשיו?</h2>
+        <p class="muted">ניתן לבחור תסמינים, שעה ביום, מצב קיבה — או שילוב ביניהם. ההמלצות מבוססות רק על 13 התוספים שבמלאי הביתי.</p>
+      </div>
+
+      <div class="controls-grid">
+        <div class="control-card">
+          <div class="control-header">
+            <h3>1. תסמינים או צורך היום</h3>
+            <button type="button" class="link-btn" id="clear-symptoms-btn">נקה בחירה</button>
+          </div>
+          <div id="symptoms-grid" class="chip-grid" role="group" aria-label="בחירת תסמינים"></div>
+        </div>
+
+        <div class="control-card">
+          <div class="control-header">
+            <h3>2. שעה ביום ומצב קיבה</h3>
+            <button type="button" class="link-btn" id="clear-timing-btn">איפוס תזמון</button>
+          </div>
+          <div class="sub-label">מתי אתה נמצא עכשיו?</div>
+          <div id="time-grid" class="chip-grid" role="radiogroup" aria-label="שעה ביום"></div>
+
+          <div class="sub-label mt-md">מצב הקיבה</div>
+          <div id="stomach-grid" class="chip-grid stomach-row" role="radiogroup" aria-label="מצב קיבה"></div>
+        </div>
+      </div>
+
+      <div id="alerts-container" class="alerts-stack" aria-live="polite"></div>
+
+      <div class="results-section">
+        <div class="results-header">
+          <h3 id="results-title">המלצות מותאמות</h3>
+          <span class="results-meta" id="results-meta"></span>
+        </div>
+        <div id="results-now" class="cards-grid"></div>
+      </div>
+
+      <div id="results-later-wrap" class="results-section hidden">
+        <div class="results-header">
+          <h3>מתאים לתסמינים — עדיף בזמן אחר</h3>
+          <span class="results-meta">תוספים שמתאימים לתסמינים שסימנת, אך אינם מומלצים לשעה או למצב הקיבה שנבחר</span>
+        </div>
+        <div id="results-later" class="cards-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: DAILY SCHEDULE -->
+    <section id="tab-schedule" class="tab-panel" aria-labelledby="schedule-heading">
+      <div class="panel-intro">
+        <h2 id="schedule-heading">סדר יום מוצע ללא התנגשויות</h2>
+        <p class="muted">חלוקה מאוזנת של כל 13 התוספים לאורך היום לפי ספיגה מיטבית (קיבה ריקה מול ארוחה עם שומן) ומניעת כפילות אבץ.</p>
+      </div>
+      <div id="schedule-list" class="schedule-timeline"></div>
+    </section>
+
+    <!-- TAB 3: INVENTORY & 2027 GOAL -->
+    <section id="tab-inventory" class="tab-panel" aria-labelledby="inventory-heading">
+      <div class="panel-intro inventory-header-row">
+        <div>
+          <h2 id="inventory-heading">מלאי ביתי ויעד צריכה עד סוף 2027</h2>
+          <p class="muted">כל סימון "לקחתי היום" מפחית יחידה אחת מהמלאי. ניתן לערוך ידנית כל כמות (במיוחד פריטים שהכמות המדויקת שלהם לא צוינה).</p>
+        </div>
+        <div class="inventory-actions">
+          <button type="button" class="btn btn-secondary" id="export-btn">ייצוא גיבוי (JSON)</button>
+          <label class="btn btn-secondary file-label">
+            ייבוא גיבוי
+            <input type="file" id="import-input" accept="application/json" hidden />
+          </label>
+          <button type="button" class="btn btn-danger-outline" id="reset-btn">איפוס לברירת מחדל</button>
+        </div>
+      </div>
+
+      <div class="inventory-summary-bar" id="inventory-summary-bar"></div>
+
+      <div class="inventory-group">
+        <h3 class="group-title">1. אושר בוודאות מהמשלוח (14.12.2026)</h3>
+        <div id="inventory-delivery" class="inventory-table-wrap"></div>
+      </div>
+
+      <div class="inventory-group">
+        <h3 class="group-title">2. מלאי ביתי קיים (אושר בשיחות קודמות)</h3>
+        <div id="inventory-home" class="inventory-table-wrap"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>הנתונים והמעקב נשמרים מקומית בדפדפן שלך בלבד (`localStorage`). האתר מיועד לארגון וניהול מלאי אישי ואינו מהווה ייעוץ רפואי; בכל שילוב עם תרופות מרשם או מצב רפואי יש להיוועץ ברופא.</p>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
