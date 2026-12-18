@@ -238,7 +238,7 @@
         <div class="card-top">
           <div>
             <h4 class="card-title">${supp.name}</h4>
-            <div class="card-brand">${supp.brand} | ${supp.dosePerUnit}</div>
+            <div class="card-brand">${supp.brand} | ${supp.servingRule} (${supp.dosePerUnit})</div>
           </div>
           <span class="tag ${stomachBadge.cls}">${stomachBadge.text}</span>
         </div>
@@ -338,7 +338,7 @@
     });
 
     if (!hasSymptoms && !hasTiming) {
-      resultsTitle.textContent = "כל 13 התוספים שבבית";
+      resultsTitle.textContent = "כל 13 התוספים";
       resultsMeta.textContent = "בחר תסמינים או שעה ביום כדי לסנן המלצה ממוקדת";
     } else {
       resultsTitle.textContent = "מומלץ לקחת עכשיו";
@@ -468,8 +468,8 @@
             <div class="muted">${s.brand}</div>
           </td>
           <td>
-            <div>${s.dosePerUnit}</div>
-            <div class="muted">${s.packageInfo}</div>
+            <div><strong>${s.servingRule}</strong></div>
+            <div class="muted">${s.dosePerUnit}</div>
           </td>
           <td><strong>${s.weeklyFrequency}</strong></td>
           <td class="muted">${s.notes}</td>
@@ -482,9 +482,9 @@
         <thead>
           <tr>
             <th>תוסף ומותג</th>
-            <th>מינון ואריזה</th>
+            <th>מינון לנטילה</th>
             <th>תדירות שבועית מומלצת</th>
-            <th>הערות / מה לבדוק</th>
+            <th>תפקיד והערות קליניות</th>
           </tr>
         </thead>
         <tbody>${rows}</tbody>
