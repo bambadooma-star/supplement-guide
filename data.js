@@ -1,5 +1,3 @@
-const GOAL_END_DATE = "2027-12-31T23:59:59";
-
 const SYMPTOMS = [
   { id: "cough_post_viral", label: "שיעול מתמשך / התאוששות מווירוסים חוזרים" },
   { id: "ibs_flare", label: "רגישות במעי / יציאות מרובות (IBS)" },
@@ -38,10 +36,7 @@ const SUPPLEMENTS = [
     brand: "Nutricost",
     dosePerUnit: "500 מ\"ג לכמוסה",
     packageInfo: "120 כמוסות",
-    group: "delivery",
-    initialUnits: 120,
-    unitLabel: "כמוסות",
-    isEstimatedCount: false,
+    weeklyFrequency: "3–5 פעמים בשבוע (בתקופות אלרגיה/התאוששות)",
     stomach: "full",
     bestTimes: ["after_breakfast", "after_lunch"],
     avoidTimes: ["before_sleep"],
@@ -61,15 +56,12 @@ const SUPPLEMENTS = [
     brand: "California Gold Nutrition",
     dosePerUnit: "200 מ\"ג לכמוסה",
     packageInfo: "60 כמוסות צמחיות",
-    group: "delivery",
-    initialUnits: 60,
-    unitLabel: "כמוסות",
-    isEstimatedCount: false,
+    weeklyFrequency: "4–5 בקרים בשבוע בתקופת התאוששות",
     stomach: "empty",
     bestTimes: ["after_wake", "before_breakfast", "before_lunch", "before_dinner"],
     avoidTimes: [],
     symptoms: ["immune", "cough_post_viral", "allergy"],
-    howToTake: "כמוסה אחת על קיבה ריקה עם כוס מים, כ-30 דקות לפני האוכל (בעיקר בתקופות התאוששות מזיהומים).",
+    howToTake: "כמוסה אחת על קיבה ריקה עם כוס מים, כ-30 דקות לפני האוכל.",
     notes: "אושר מהמשלוח (14.12.2026).",
     ibsStatus: "neutral",
     ibsNote: "סיב שמרי עדין שאינו תוסס באגרסיביות כמו FODMAPs, ולכן לרוב אינו מחמיר שלשולים.",
@@ -84,10 +76,7 @@ const SUPPLEMENTS = [
     brand: "Vitacost (סדרת Advanced)",
     dosePerUnit: "100 מ\"ג לכמוסה",
     packageInfo: "60 כמוסות",
-    group: "delivery",
-    initialUnits: 60,
-    unitLabel: "כמוסות",
-    isEstimatedCount: false,
+    weeklyFrequency: "2–5 פעמים בשבוע לפי מתח / ריכוז / שינה",
     stomach: "either",
     bestTimes: ["after_wake", "before_breakfast", "after_breakfast", "before_lunch", "before_sleep"],
     avoidTimes: [],
@@ -107,10 +96,7 @@ const SUPPLEMENTS = [
     brand: "Swanson Vitamins",
     dosePerUnit: "22 מ\"ג לכמוסה",
     packageInfo: "60 כמוסות",
-    group: "delivery",
-    initialUnits: 60,
-    unitLabel: "כמוסות",
-    isEstimatedCount: false,
+    weeklyFrequency: "רוטציה: 3–4 ימים בשבוע (לא ביום של מגנזיום Life)",
     stomach: "full",
     bestTimes: ["after_breakfast", "after_lunch", "after_dinner"],
     avoidTimes: [],
@@ -130,10 +116,7 @@ const SUPPLEMENTS = [
     brand: "California Gold Nutrition (Sport)",
     dosePerUnit: "אבקה — 5 גרם לסקופ",
     packageInfo: "454 גרם (~90 מנות)",
-    group: "delivery",
-    initialUnits: 90,
-    unitLabel: "מנות (5 גרם)",
-    isEstimatedCount: false,
+    weeklyFrequency: "בסיס קבוע: 5–7 ימים בשבוע",
     stomach: "either",
     bestTimes: ["after_breakfast", "after_lunch", "after_dinner"],
     avoidTimes: [],
@@ -153,10 +136,7 @@ const SUPPLEMENTS = [
     brand: "California Gold Nutrition (Sport)",
     dosePerUnit: "אבקה — 5 גרם לסקופ",
     packageInfo: "454 גרם / ליברה 1 (~90 מנות)",
-    group: "delivery",
-    initialUnits: 90,
-    unitLabel: "מנות (5 גרם)",
-    isEstimatedCount: false,
+    weeklyFrequency: "בסיס קבוע: 5–7 ימים בשבוע",
     stomach: "empty",
     bestTimes: ["after_wake", "before_breakfast", "before_lunch", "before_sleep"],
     avoidTimes: [],
@@ -175,17 +155,14 @@ const SUPPLEMENTS = [
     name: "ויטמין D3",
     brand: "Boots",
     dosePerUnit: "400 יחב\"ל לטבלייה",
-    packageInfo: "מלאי ביתי (כמות טבליות ניתנת לעדכון)",
-    group: "home",
-    initialUnits: 60,
-    unitLabel: "טבליות",
-    isEstimatedCount: true,
+    packageInfo: "2–3 טבליות לנטילה (800–1,200 יחב\"ל)",
+    weeklyFrequency: "בסיס קבוע: 5–7 ימים בשבוע",
     stomach: "full",
     bestTimes: ["after_breakfast", "after_lunch"],
     avoidTimes: ["before_sleep", "after_dinner"],
     symptoms: ["immune", "cough_post_viral", "mood", "fatigue", "strength_recovery"],
     howToTake: "2–3 טבליות (800–1,200 יחב\"ל לפי תיעוד הפרופיל) עם ארוחה המכילה שומן, בבוקר או בצהריים.",
-    notes: "עדיף בבוקר/צהריים ולא לפני שינה (עלול להפריע להפרשת מלטונין).",
+    notes: "בתיעוד הפרופיל צוינה צריכה של 800–1,200 יחב\"ל (2–3 טבליות). עדיף בבוקר/צהריים ולא לפני שינה.",
     ibsStatus: "neutral",
     ibsNote: "מינון של 800–1,200 יחב\"ל עדין למעי ואינו גורם לשלשולים.",
     scienceMechanism: "הורמון סטרואידי המפעיל קולטני VDR בתאי חיסון ומעודד ייצור פפטידים אנטי-מיקרוביאליים (Cathelicidin) המגינים על דרכי הנשימה; רמות נמוכות קשורות לתדירות גבוהה יותר של זיהומים ויראליים.",
@@ -198,16 +175,13 @@ const SUPPLEMENTS = [
     name: "מגנזיום ביסגליצינאט + אבץ + ויטמין B6",
     brand: "Life (לייף)",
     dosePerUnit: "לא צוינה כמות אלמנטלית לכמוסה",
-    packageInfo: "מלאי ביתי (כמות כמוסות ניתנת לעדכון)",
-    group: "home",
-    initialUnits: 60,
-    unitLabel: "כמוסות",
-    isEstimatedCount: true,
+    packageInfo: "מלאי ביתי — לבדוק מינון אבץ על התווית",
+    weeklyFrequency: "רוטציה: 3–4 ערבים בשבוע (לא ביום של אבץ Swanson)",
     stomach: "either",
     bestTimes: ["after_dinner", "before_sleep"],
     avoidTimes: [],
     symptoms: ["sleep", "stress", "strength_recovery", "fatigue"],
-    howToTake: "בערב או לפני שינה. יש לבדוק על התווית מה כמות האבץ לכמוסה.",
+    howToTake: "בערב או לפני שינה (במיוחד בערבי אימון). יש לבדוק על התווית מה כמות האבץ לכמוסה.",
     notes: "לפני קבלת Swanson אבץ 22 מ\"ג, זה היה מקור האבץ היחיד במלאי. לא לשלב באותו יום עם אבץ Swanson.",
     ibsStatus: "caution",
     ibsNote: "ביסגליצינאט היא הצורה העדינה ביותר למעי (לא אוסמוטית כמו ציטראט או אוקסיד), אך במינון גבוה עדיין עלולה לרכך יציאות. להסתפק במנה אחת בערב.",
@@ -221,11 +195,8 @@ const SUPPLEMENTS = [
     name: "פרוביוטיקה",
     brand: "California Gold Nutrition",
     dosePerUnit: "לא צוינה כמות CFU / גרסה מדויקת",
-    packageInfo: "מלאי ביתי (כמות כמוסות ניתנת לעדכון)",
-    group: "home",
-    initialUnits: 60,
-    unitLabel: "כמוסות",
-    isEstimatedCount: true,
+    packageInfo: "מלאי ביתי — לבדוק אם LactoBif 5 / 30 / 100B",
+    weeklyFrequency: "5–7 ימים בשבוע (או יום-כן יום-לא אם 100B CFU)",
     stomach: "either",
     bestTimes: ["before_breakfast", "after_breakfast", "before_sleep"],
     avoidTimes: [],
@@ -244,11 +215,8 @@ const SUPPLEMENTS = [
     name: "קולגן פפטידים + חומצה היאלורונית + ויטמין C",
     brand: "לא צוין",
     dosePerUnit: "סקופ של 3 גרם (אבקה)",
-    packageInfo: "מלאי ביתי (כמות מנות ניתנת לעדכון)",
-    group: "home",
-    initialUnits: 60,
-    unitLabel: "מנות (3 גרם)",
-    isEstimatedCount: true,
+    packageInfo: "מלאי ביתי (אבקה)",
+    weeklyFrequency: "2–3 פעמים בשבוע לפני אימון כוח (או יומי)",
     stomach: "either",
     bestTimes: ["after_wake", "before_breakfast", "after_breakfast", "before_sleep"],
     avoidTimes: [],
@@ -267,11 +235,8 @@ const SUPPLEMENTS = [
     name: "ויטמין C לא חומצי",
     brand: "לא צוין",
     dosePerUnit: "1,000 מ\"ג (לפי דיווח נטילה)",
-    packageInfo: "מלאי ביתי (כמות יחידות ניתנת לעדכון)",
-    group: "home",
-    initialUnits: 60,
-    unitLabel: "טבליות/כמוסות",
-    isEstimatedCount: true,
+    packageInfo: "מלאי ביתי — לבדוק מינון לכמוסה",
+    weeklyFrequency: "3–4 פעמים בשבוע עם ארוחה (לשים לב ב-IBS)",
     stomach: "full",
     bestTimes: ["after_breakfast", "after_lunch"],
     avoidTimes: ["before_sleep"],
@@ -290,11 +255,8 @@ const SUPPLEMENTS = [
     name: "אומגה 3",
     brand: "לא צוין (לבדוק אם Solgar 950)",
     dosePerUnit: "לא צוין (EPA/DHA)",
-    packageInfo: "מלאי ביתי (כמות כמוסות ניתנת לעדכון)",
-    group: "home",
-    initialUnits: 60,
-    unitLabel: "כמוסות",
-    isEstimatedCount: true,
+    packageInfo: "מלאי ביתי — לבדוק ריכוז EPA/DHA",
+    weeklyFrequency: "בסיס קבוע: 5–7 ימים בשבוע עם ארוחה",
     stomach: "full",
     bestTimes: ["after_breakfast", "after_lunch", "after_dinner"],
     avoidTimes: [],
@@ -313,11 +275,8 @@ const SUPPLEMENTS = [
     name: "כורכומין עם ביופרין (BioPerine)",
     brand: "לא צוין",
     dosePerUnit: "לא צוין",
-    packageInfo: "מלאי ביתי (כמות כמוסות ניתנת לעדכון)",
-    group: "home",
-    initialUnits: 60,
-    unitLabel: "כמוסות",
-    isEstimatedCount: true,
+    packageInfo: "מלאי ביתי — מותג ומינון לא תועדו",
+    weeklyFrequency: "2–3 פעמים בשבוע (בימי עומס כתף, רק כשהמעי רגוע)",
     stomach: "full",
     bestTimes: ["after_lunch", "after_dinner"],
     avoidTimes: [],
@@ -339,7 +298,7 @@ const DAILY_SCHEDULE = [
     hint: "מים קרים או בטמפרטורת החדר — לפחות 25 דקות לפני אוכל או שתייה חמה",
     items: [
       { id: "l_glutamine", note: "סקופ 5 גרם — תמיכה ישירה ברירית המעי (IBS)" },
-      { id: "beta_glucan", note: "200 מ\"ג — אימון חיסוני (בעיקר בתקופות התקררות/התאוששות)" },
+      { id: "beta_glucan", note: "200 מ\"ג — 4–5 בקרים בשבוע בתקופת התאוששות" },
       { id: "probiotics", note: "עם מים קרים/פושרים (לא עם קפה/תה חם)" }
     ]
   },
@@ -348,12 +307,12 @@ const DAILY_SCHEDULE = [
     hint: "ארוחה מוצקה מונעת גירוי מעי וממקסמת ספיגת ויטמינים מסיסי שומן",
     items: [
       { id: "vitamin_d3", note: "2–3 טבליות (800–1,200 יחב\"ל) — עדיף בבוקר ולא בערב" },
-      { id: "quercetin", note: "500 מ\"ג — ייצוב דרכי נשימה והגנה תאית" },
-      { id: "vitamin_c", note: "עדיף 500 מ\"ג או עם ארוחה; ב-IBS פעיל לשים לב לסבילות אוסמוטית" }
+      { id: "quercetin", note: "500 מ\"ג — 3–5 פעמים בשבוע לדרכי נשימה ואלרגיה" },
+      { id: "vitamin_c", note: "3–4 פעמים בשבוע עם ארוחה; ב-IBS פעיל לשים לב לסבילות" }
     ]
   },
   {
-    slot: "טרום אימון (30–60 דקות לפני אימון כוח — בימי אימון)",
+    slot: "טרום אימון (30–60 דקות לפני אימון כוח — 2–3 פעמים בשבוע)",
     hint: "מיקוד לבריאות גיד הכתף ורקמות החיבור",
     items: [
       { id: "collagen", note: "סקופ 3 גרם (כולל ויטמין C מובנה) לתמיכה בגידי הכתף לפני עומס" }
@@ -364,8 +323,8 @@ const DAILY_SCHEDULE = [
     hint: "ארוחה מלאה למניעת שלשולים משומנים ומינרלים",
     items: [
       { id: "omega_3", note: "עם הארוחה העיקרית למניעת צרבת או יציאות רכות" },
-      { id: "curcumin", note: "רק אם המעי רגוע באותו יום — לדלג בימי התלקחות IBS" },
-      { id: "zinc_picolinate", note: "22 מ\"ג אחרי אוכל — רק בימים שלא לוקחים מגנזיום+אבץ של Life" },
+      { id: "curcumin", note: "2–3 פעמים בשבוע כשהמעי רגוע — לדלג בימי התלקחות IBS" },
+      { id: "zinc_picolinate", note: "22 מ\"ג אחרי אוכל — 3–4 ימים בשבוע (לא ביום של מגנזיום Life)" },
       { id: "creatine", note: "סקופ 5 גרם מומס היטב (או 2.5 גרם x2 ביום אם יש רגישות במעי)" }
     ]
   },
@@ -373,8 +332,48 @@ const DAILY_SCHEDULE = [
     slot: "ערב / לפני שינה",
     hint: "הרפיה עצבית, שינה והתאוששות שרירים",
     items: [
-      { id: "magnesium_life", note: "מנה אחת בערב (לא לקחת באותו יום של אבץ Swanson)" },
-      { id: "l_theanine", note: "100 מ\"ג להרגעת מתח מחשבתי ושיפור איכות השינה" }
+      { id: "magnesium_life", note: "3–4 ערבים בשבוע (לא לקחת באותו יום של אבץ Swanson)" },
+      { id: "l_theanine", note: "100 מ\"ג לפי הצורך להרגעת מתח מחשבתי ושיפור איכות השינה" }
+    ]
+  }
+];
+
+const WEEKLY_ROTATION = [
+  {
+    title: "1. בסיס קבוע (5–7 ימים בשבוע)",
+    subtitle: "שומרים על רצף יציב למעי, לאימונים, לוויטמין D ולחומצות השומן",
+    items: [
+      { id: "l_glutamine", plan: "5–7 בקרים בשבוע על קיבה ריקה (תומך עיקרי ל-IBS-D)" },
+      { id: "probiotics", plan: "5–7 פעמים בשבוע (או יום-כן יום-לא אם 100B CFU)" },
+      { id: "vitamin_d3", plan: "5–7 ימים בשבוע בבוקר/צהריים עם ארוחה" },
+      { id: "omega_3", plan: "5–7 ימים בשבוע עם הארוחה העיקרית" },
+      { id: "creatine", plan: "5–7 ימים בשבוע (5 גרם מומס היטב עם ארוחה)" }
+    ]
+  },
+  {
+    title: "2. ימי אימון כוח וכתף (2–3 ימים בשבוע)",
+    subtitle: "תמיכה ממוקדת לגיד הכתף ולהתאוששות אחרי אימון במכון",
+    items: [
+      { id: "collagen", plan: "30–60 דקות לפני אימון כוח (אפשר גם בימים נוספים)" },
+      { id: "curcumin", plan: "אחרי אימון עם ארוחה — רק בימים שהמעי רגוע" }
+    ]
+  },
+  {
+    title: "3. רוטציית אבץ ומגנזיום (לסירוגין — לא באותו יום)",
+    subtitle: "מאפשר לשלב את שניהם במהלך השבוע-שבועיים בלי כפילות אבץ",
+    items: [
+      { id: "zinc_picolinate", plan: "3–4 ימים בשבוע (למשל א', ג', ה') אחרי צהריים" },
+      { id: "magnesium_life", plan: "3–4 ערבים בשבוע בימים המשלימים (למשל ב', ד', ו', ש' — רצוי בערבי אימון)" }
+    ]
+  },
+  {
+    title: "4. מחזור נשימה, חיסון והרגעה (3–5 פעמים בשבוע / שבוע-שבועיים)",
+    subtitle: "תמיכה בהתאוששות משיעול ווירוסים חוזרים ואיזון מתח",
+    items: [
+      { id: "beta_glucan", plan: "4–5 בקרים בשבוע על קיבה ריקה בתקופת התאוששות" },
+      { id: "quercetin", plan: "3–5 פעמים בשבוע עם ארוחת בוקר/צהריים" },
+      { id: "vitamin_c", plan: "3–4 פעמים בשבוע עם קוורצטין (ב-IBS פעיל להוריד ל-500 מ\"ג או לדלג)" },
+      { id: "l_theanine", plan: "2–5 פעמים בשבוע בבוקר לריכוז רגוע או בערב לשינה" }
     ]
   }
 ];
@@ -388,7 +387,7 @@ const INTERACTIONS_GUIDE = [
   {
     type: "caution",
     title: "הפרדת זמנים: אבץ מול מגנזיום",
-    detail: "מינרלים דו-ערכיים מתחרים על מסלולי ספיגה במעי. יש להפריד אבץ (צהריים) ממגנזיום (ערב)."
+    detail: "מינרלים דו-ערכיים מתחרים על מסלולי ספיגה במעי. יש להפריד אבץ (צהריים) ממגנזיום (ערב בימים נפרדים)."
   },
   {
     type: "caution",

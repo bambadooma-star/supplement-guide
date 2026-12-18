@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>מדריך תוספים אישי ויעד צריכה 2027</title>
+  <title>מדריך תוספים אישי</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -13,14 +13,10 @@
   <header class="site-header">
     <div class="container header-inner">
       <div class="header-title-block">
-        <div class="eyebrow">מעקב תוספים אישי | יעד סיום: 31.12.2027</div>
+        <div class="eyebrow">מדריך תוספים אישי | מבוסס מחקר, ביולוגיה ונטורופתיה</div>
         <h1>מדריך תוספים אישי</h1>
       </div>
-      <div class="header-stats" aria-label="נתוני יעד">
-        <div class="kpi-tile">
-          <span class="kpi-label">ימים לסוף 2027</span>
-          <strong class="kpi-value" id="kpi-days-left">--</strong>
-        </div>
+      <div class="header-stats" aria-label="נתונים כלליים">
         <div class="kpi-tile">
           <span class="kpi-label">סוגי תוספים</span>
           <strong class="kpi-value" id="kpi-total-types">13</strong>
@@ -34,7 +30,7 @@
     <nav class="main-nav container" aria-label="ניווט ראשי">
       <button type="button" class="nav-tab is-active" data-tab="advisor">המלצה להיום</button>
       <button type="button" class="nav-tab" data-tab="schedule">סדר יום והתנגשויות</button>
-      <button type="button" class="nav-tab" data-tab="inventory">מלאי ויעד 2027</button>
+      <button type="button" class="nav-tab" data-tab="rotation">רוטציה שבועית (כל 13)</button>
     </nav>
   </header>
 
@@ -111,40 +107,25 @@
       </div>
     </section>
 
-    <!-- TAB 3: INVENTORY & 2027 GOAL -->
-    <section id="tab-inventory" class="tab-panel" aria-labelledby="inventory-heading">
-      <div class="panel-intro inventory-header-row">
-        <div>
-          <h2 id="inventory-heading">מלאי ביתי ויעד צריכה עד סוף 2027</h2>
-          <p class="muted">כל סימון "לקחתי היום" מפחית יחידה אחת מהמלאי. ניתן לערוך ידנית כל כמות (במיוחד פריטים שהכמות המדויקת שלהם לא צוינה).</p>
-        </div>
-        <div class="inventory-actions">
-          <button type="button" class="btn btn-secondary" id="export-btn">ייצוא גיבוי (JSON)</button>
-          <label class="btn btn-secondary file-label">
-            ייבוא גיבוי
-            <input type="file" id="import-input" accept="application/json" hidden />
-          </label>
-          <button type="button" class="btn btn-danger-outline" id="reset-btn">איפוס לברירת מחדל</button>
-        </div>
+    <!-- TAB 3: WEEKLY / BI-WEEKLY ROTATION (ALL 13) -->
+    <section id="tab-rotation" class="tab-panel" aria-labelledby="rotation-heading">
+      <div class="panel-intro">
+        <h2 id="rotation-heading">תוכנית רוטציה שבועית (שבוע–שבועיים) לכל 13 התוספים</h2>
+        <p class="muted">כך משלבים את כל 13 התוספים שבבית בצורה בטוחה לאורך השבוע-שבועיים — בלי להעמיס על המעי הרגיש ובלי כפילות אבץ.</p>
       </div>
 
-      <div class="inventory-summary-bar" id="inventory-summary-bar"></div>
+      <div id="rotation-buckets" class="schedule-timeline"></div>
 
       <div class="inventory-group">
-        <h3 class="group-title">1. אושר בוודאות מהמשלוח (14.12.2026)</h3>
-        <div id="inventory-delivery" class="inventory-table-wrap"></div>
-      </div>
-
-      <div class="inventory-group">
-        <h3 class="group-title">2. מלאי ביתי קיים (אושר בשיחות קודמות)</h3>
-        <div id="inventory-home" class="inventory-table-wrap"></div>
+        <h3 class="group-title">טבלת ייחוס מהירה — כל 13 התוספים שבבית</h3>
+        <div id="reference-table" class="inventory-table-wrap"></div>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p>הנתונים והמעקב נשמרים מקומית בדפדפן שלך בלבד (`localStorage`). האתר מיועד לארגון וניהול מלאי אישי ואינו מהווה תחליף לבירור רפואי; במקרה של שיעול מתמשך, מחלות חוזרות או שילוב עם תרופות יש להיוועץ ברופא.</p>
+      <p>סימוני "נלקח היום" והעדפות ה-IBS נשמרים מקומית בדפדפן שלך בלבד (`localStorage`). האתר אינו מהווה תחליף לבירור רפואי; במקרה של שיעול מתמשך, מחלות חוזרות או שילוב עם תרופות יש להיוועץ ברופא.</p>
     </div>
   </footer>
 

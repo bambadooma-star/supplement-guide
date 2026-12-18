@@ -1,5 +1,5 @@
 (() => {
-  const STORAGE_KEY = "supplement_guide_state_v1";
+  const STORAGE_KEY = "supplement_guide_state_v2";
 
   const state = {
     selectedSymptoms: new Set(),
@@ -7,7 +7,6 @@
     selectedStomach: "any",
     ibsMode: true,
     activeTab: "advisor",
-    inventory: {},
     takenLog: {}
   };
 
@@ -19,38 +18,16 @@
     return `${y}-${m}-${d}`;
   }
 
-  function getDaysLeftToEnd2027() {
-    const now = new Date();
-    const end = new Date(GOAL_END_DATE);
-    const diff = end.getTime() - now.getTime();
-    return Math.max(1, Math.ceil(diff / (1000 * 60 * 60 * 24)));
-  }
-
-  function buildDefaultInventory() {
-    const inv = {};
-    SUPPLEMENTS.forEach((s) => {
-      inv[s.id] = s.initialUnits;
-    });
-    return inv;
-  }
-
   function loadState() {
-    const defaults = buildDefaultInventory();
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) {
-        state.inventory = defaults;
-        state.takenLog = {};
-        return;
-      }
+      if (!raw) return;
       const parsed = JSON.parse(raw);
-      state.inventory = { ...defaults, ...(parsed.inventory || {}) };
       state.takenLog = parsed.takenLog || {};
       if (typeof parsed.ibsMode === "boolean") {
         state.ibsMode = parsed.ibsMode;
       }
     } catch {
-      state.inventory = defaults;
       state.takenLog = {};
     }
   }
@@ -59,7 +36,6 @@
     localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
-        inventory: state.inventory,
         takenLog: state.takenLog,
         ibsMode: state.ibsMode
       })
@@ -75,34 +51,20 @@
   function toggleTakenToday(suppId) {
     const key = getTodayKey();
     const current = new Set(state.takenLog[key] || []);
-    const currentQty = Number(state.inventory[suppId] ?? 0);
 
     if (current.has(suppId)) {
       current.delete(suppId);
-      state.inventory[suppId] = currentQty + 1;
     } else {
       current.add(suppId);
-      state.inventory[suppId] = Math.max(0, currentQty - 1);
     }
 
     state.takenLog[key] = Array.from(current);
     saveState();
-    renderAll();
-  }
-
-  function updateInventoryQty(suppId, newQty) {
-    const safeVal = Math.max(0, Math.floor(Number(newQty) || 0));
-    state.inventory[suppId] = safeVal;
-    saveState();
     renderHeaderKPIs();
-    renderInventory();
-    if (state.activeTab === "advisor") {
-      renderResults();
-    }
+    renderResults();
   }
 
   function renderHeaderKPIs() {
-    document.getElementById("kpi-days-left").textContent = getDaysLeftToEnd2027().toLocaleString("he-IL");
     document.getElementById("kpi-total-types").textContent = SUPPLEMENTS.length;
     document.getElementById("kpi-taken-today").textContent = getTakenTodaySet().size;
   }
@@ -186,17 +148,6 @@
     return { ok: true, reason: "" };
   }
 
-  function formatPaceText(remaining) {
-    if (remaining <= 0) return "הסתיים (0 במלאי)";
-    const daysLeft = getDaysLeftToEnd2027();
-    const weeksLeft = daysLeft / 7;
-    const perWeek = remaining / weeksLeft;
-    if (perWeek >= 6.2) {
-      return `נדרש יומי (~${perWeek.toFixed(1)} בשבוע) לסיום ב-2027`;
-    }
-    return `קצב יעד: ${perWeek.toFixed(1)} בשבוע לסיום ב-2027`;
-  }
-
   function getStomachBadge(stomach) {
     if (stomach === "empty") return { text: "קיבה ריקה", cls: "tag-amber" };
     if (stomach === "full") return { text: "עם ארוחה", cls: "tag-accent" };
@@ -263,7 +214,6 @@
   function buildSupplementCard(supp, options = {}) {
     const takenSet = getTakenTodaySet();
     const isTaken = takenSet.has(supp.id);
-    const remaining = Number(state.inventory[supp.id] ?? supp.initialUnits);
     const stomachBadge = getStomachBadge(supp.stomach);
     const showIbs = state.ibsMode || state.selectedSymptoms.has("ibs_flare");
 
@@ -326,8 +276,7 @@
 
       <div class="card-footer">
         <div class="stock-meta">
-          <div>נותרו: <strong>${remaining}</strong> ${supp.unitLabel}</div>
-          <div>${formatPaceText(remaining)}</div>
+          <div><strong>תדירות מוצעת:</strong> ${supp.weeklyFrequency}</div>
         </div>
         <button type="button" class="btn ${isTaken ? "btn-taken" : "btn-primary"} take-btn">
           ${isTaken ? "נלקח היום ✓" : "לקחתי היום"}
@@ -378,7 +327,6 @@
       }
     });
 
-    const daysLeft = getDaysLeftToEnd2027();
     const ibsRank = { helpful: 2, neutral: 1, caution: 0 };
     const prioritizeIbs = state.selectedSymptoms.has("ibs_flare");
 
@@ -386,16 +334,11 @@
       if (prioritizeIbs && ibsRank[b.supp.ibsStatus] !== ibsRank[a.supp.ibsStatus]) {
         return ibsRank[b.supp.ibsStatus] - ibsRank[a.supp.ibsStatus];
       }
-      if (b.matchedSymptomIds.length !== a.matchedSymptomIds.length) {
-        return b.matchedSymptomIds.length - a.matchedSymptomIds.length;
-      }
-      const remA = Number(state.inventory[a.supp.id] ?? 0) / daysLeft;
-      const remB = Number(state.inventory[b.supp.id] ?? 0) / daysLeft;
-      return remB - remA;
+      return b.matchedSymptomIds.length - a.matchedSymptomIds.length;
     });
 
     if (!hasSymptoms && !hasTiming) {
-      resultsTitle.textContent = "כל 13 התוספים שבמלאי";
+      resultsTitle.textContent = "כל 13 התוספים שבבית";
       resultsMeta.textContent = "בחר תסמינים או שעה ביום כדי לסנן המלצה ממוקדת";
     } else {
       resultsTitle.textContent = "מומלץ לקחת עכשיו";
@@ -484,118 +427,69 @@
     }
   }
 
-  function renderInventoryTable(targetId, items) {
-    const container = document.getElementById(targetId);
-    const daysLeft = getDaysLeftToEnd2027();
-    const weeksLeft = daysLeft / 7;
+  function renderRotation() {
+    const bucketsEl = document.getElementById("rotation-buckets");
+    bucketsEl.innerHTML = "";
 
-    const rows = items
-      .map((supp) => {
-        const remaining = Number(state.inventory[supp.id] ?? supp.initialUnits);
-        const perWeek = remaining / weeksLeft;
-        const everyXDays = remaining > 0 ? Math.max(1, Math.round(daysLeft / remaining)) : 0;
-        const paceLabel =
-          remaining <= 0
-            ? "הושלם"
-            : `${perWeek.toFixed(1)} לשבוע (כל ${everyXDays} ימים)`;
+    WEEKLY_ROTATION.forEach((group) => {
+      const sec = document.createElement("section");
+      sec.className = "schedule-slot";
 
-        return `
-          <tr>
-            <td>
-              <strong>${supp.name}</strong>
-              <div class="muted">${supp.brand}</div>
-              ${
-                supp.isEstimatedCount
-                  ? `<div class="tag tag-amber">כמות התחלתית משוערת — ניתן לעדכן</div>`
-                  : ""
-              }
-            </td>
-            <td>
-              <div>${supp.dosePerUnit}</div>
-              <div class="muted">${supp.packageInfo}</div>
-            </td>
-            <td>
-              <div class="qty-control">
-                <button type="button" class="qty-btn" data-action="dec" data-id="${supp.id}" aria-label="הפחת יחידה">-</button>
-                <input type="number" min="0" class="qty-input" data-id="${supp.id}" value="${remaining}" aria-label="כמות נותרת עבור ${supp.name}" />
-                <button type="button" class="qty-btn" data-action="inc" data-id="${supp.id}" aria-label="הוסף יחידה">+</button>
-              </div>
-              <div class="muted">${supp.unitLabel}</div>
-            </td>
-            <td>
-              <strong>${paceLabel}</strong>
-            </td>
-            <td class="muted">${supp.notes}</td>
-          </tr>
-        `;
-      })
-      .join("");
+      const itemsHtml = group.items
+        .map((entry) => {
+          const supp = SUPPLEMENTS.find((s) => s.id === entry.id);
+          if (!supp) return "";
+          return `
+            <div class="slot-item">
+              <div class="slot-item-name">${supp.name}</div>
+              <div class="slot-item-sub">${supp.brand} · ${supp.dosePerUnit}</div>
+              <div class="slot-item-sub">${entry.plan}</div>
+            </div>
+          `;
+        })
+        .join("");
 
-    container.innerHTML = `
+      sec.innerHTML = `
+        <div class="slot-header">
+          <h3>${group.title}</h3>
+          <span class="muted">${group.subtitle}</span>
+        </div>
+        <div class="slot-items">${itemsHtml}</div>
+      `;
+      bucketsEl.appendChild(sec);
+    });
+
+    const refTable = document.getElementById("reference-table");
+    const rows = SUPPLEMENTS.map(
+      (s) => `
+        <tr>
+          <td>
+            <strong>${s.name}</strong>
+            <div class="muted">${s.brand}</div>
+          </td>
+          <td>
+            <div>${s.dosePerUnit}</div>
+            <div class="muted">${s.packageInfo}</div>
+          </td>
+          <td><strong>${s.weeklyFrequency}</strong></td>
+          <td class="muted">${s.notes}</td>
+        </tr>
+      `
+    ).join("");
+
+    refTable.innerHTML = `
       <table class="inv-table">
         <thead>
           <tr>
             <th>תוסף ומותג</th>
             <th>מינון ואריזה</th>
-            <th>כמות נותרת במלאי</th>
-            <th>קצב נדרש עד סוף 2027</th>
-            <th>הערות / מה חסר</th>
+            <th>תדירות שבועית מומלצת</th>
+            <th>הערות / מה לבדוק</th>
           </tr>
         </thead>
         <tbody>${rows}</tbody>
       </table>
     `;
-
-    container.querySelectorAll(".qty-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const id = btn.dataset.id;
-        const cur = Number(state.inventory[id] ?? 0);
-        const next = btn.dataset.action === "inc" ? cur + 1 : Math.max(0, cur - 1);
-        updateInventoryQty(id, next);
-      });
-    });
-
-    container.querySelectorAll(".qty-input").forEach((input) => {
-      input.addEventListener("change", () => {
-        updateInventoryQty(input.dataset.id, input.value);
-      });
-    });
-  }
-
-  function renderInventory() {
-    const daysLeft = getDaysLeftToEnd2027();
-    const totalUnitsLeft = SUPPLEMENTS.reduce(
-      (sum, s) => sum + Number(state.inventory[s.id] ?? 0),
-      0
-    );
-    const activeItems = SUPPLEMENTS.filter(
-      (s) => Number(state.inventory[s.id] ?? 0) > 0
-    ).length;
-
-    const summaryBar = document.getElementById("inventory-summary-bar");
-    summaryBar.innerHTML = `
-      <div class="summary-box">
-        <div class="label">ימים שנותרו עד 31.12.2027</div>
-        <div class="val">${daysLeft.toLocaleString("he-IL")} ימים</div>
-      </div>
-      <div class="summary-box">
-        <div class="label">סה"כ יחידות/מנות נותרות</div>
-        <div class="val">${totalUnitsLeft.toLocaleString("he-IL")}</div>
-      </div>
-      <div class="summary-box">
-        <div class="label">תוספים פעילים במלאי</div>
-        <div class="val">${activeItems} מתוך ${SUPPLEMENTS.length}</div>
-      </div>
-    `;
-
-    renderInventoryTable(
-      "inventory-delivery",
-      SUPPLEMENTS.filter((s) => s.group === "delivery")
-    );
-    renderInventoryTable(
-      "inventory-home",
-      SUPPLEMENTS.filter((s) => s.group === "home")
-    );
   }
 
   function bindTabs() {
@@ -635,56 +529,6 @@
       renderControls();
       renderResults();
     });
-
-    document.getElementById("export-btn").addEventListener("click", () => {
-      const payload = {
-        exportedAt: new Date().toISOString(),
-        inventory: state.inventory,
-        takenLog: state.takenLog,
-        ibsMode: state.ibsMode
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `supplements-backup-${getTodayKey()}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-    });
-
-    document.getElementById("import-input").addEventListener("change", (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(String(reader.result));
-          if (parsed.inventory) {
-            state.inventory = { ...buildDefaultInventory(), ...parsed.inventory };
-          }
-          if (parsed.takenLog) {
-            state.takenLog = parsed.takenLog;
-          }
-          if (typeof parsed.ibsMode === "boolean") {
-            state.ibsMode = parsed.ibsMode;
-          }
-          saveState();
-          renderAll();
-        } catch {
-          alert("קובץ הגיבוי אינו תקין.");
-        }
-      };
-      reader.readAsText(file);
-      e.target.value = "";
-    });
-
-    document.getElementById("reset-btn").addEventListener("click", () => {
-      if (!confirm("לאפס את כל כמויות המלאי וסימוני היום לברירת המחדל?")) return;
-      state.inventory = buildDefaultInventory();
-      state.takenLog = {};
-      saveState();
-      renderAll();
-    });
   }
 
   function renderAll() {
@@ -692,7 +536,7 @@
     renderControls();
     renderResults();
     renderSchedule();
-    renderInventory();
+    renderRotation();
   }
 
   loadState();
