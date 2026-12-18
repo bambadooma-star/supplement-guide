@@ -503,7 +503,7 @@
           <td>
             <div><strong>${s.servingRule}</strong> (${s.dosePerUnit})</div>
           </td>
-          <td><strong>${s.weeklyFrequency}</strong></td>
+          <td><strong>${s.shortFreq}</strong></td>
           <td class="muted">${s.shortSummary}</td>
         </tr>
       `
