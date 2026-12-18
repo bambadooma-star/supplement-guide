@@ -7,18 +7,22 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=3" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body>
   <header class="site-header">
     <div class="container header-inner">
       <div class="header-title-block">
-        <div class="eyebrow">מדריך תוספים אישי | מבוסס מחקר, ביולוגיה ונטורופתיה</div>
         <h1>מדריך תוספים אישי</h1>
+        <div class="header-subline">
+          <span>כלל קבוע: <strong>כמוסה 1 בלבד</strong> (פרט ל-D3: 2–3 קטנות)</span>
+          <span class="sep">|</span>
+          <span>מבוסס מחקר, ביולוגיה ונטורופתיה</span>
+        </div>
       </div>
       <div class="header-stats" aria-label="נתונים כלליים">
         <div class="kpi-tile">
-          <span class="kpi-label">סוגי תוספים</span>
+          <span class="kpi-label">תוספים</span>
           <strong class="kpi-value" id="kpi-total-types">13</strong>
         </div>
         <div class="kpi-tile">
@@ -28,64 +32,73 @@
       </div>
     </div>
     <nav class="main-nav container" aria-label="ניווט ראשי">
-      <button type="button" class="nav-tab is-active" data-tab="advisor">המלצה להיום</button>
+      <button type="button" class="nav-tab is-active" data-tab="advisor">המלצה מהירה</button>
       <button type="button" class="nav-tab" data-tab="schedule">סדר יום והתנגשויות</button>
-      <button type="button" class="nav-tab" data-tab="rotation">רוטציה שבועית (כל 13)</button>
+      <button type="button" class="nav-tab" data-tab="rotation">רוטציה שבועית</button>
     </nav>
   </header>
 
   <main class="container main-content">
     <!-- TAB 1: ADVISOR -->
     <section id="tab-advisor" class="tab-panel is-active" aria-labelledby="advisor-heading">
-      <div class="panel-intro">
-        <h2 id="advisor-heading">מה לקחת עכשיו?</h2>
-        <p class="muted">אופטימיזציה להחלמה, בריאות בשגרה, קשיים עונתיים ואימוני כוח — מבוסס מדע, ביולוגיה ונטורופתיה, עם התאמה למעי רגיש (IBS).</p>
-      </div>
-
-      <div class="ibs-toggle-bar">
-        <label class="ibs-toggle-label">
-          <input type="checkbox" id="ibs-mode-toggle" checked />
-          <span><strong>מצב מעי רגיש (IBS / יציאות מרובות)</strong> — הצג התאמות עדינות לעיכול ואזהרות אוסמוטיות</span>
-        </label>
-        <div class="muted mt-md"><strong>כלל נטילה קבוע:</strong> כמוסה אחת בלבד מכל תוסף (או סקופ אחד באבקה) — פרט לוויטמין D3 (2–3 טבליות קטנות).</div>
-      </div>
-
-      <div class="controls-grid">
-        <div class="control-card">
-          <div class="control-header">
-            <h3>1. תסמינים או צורך היום</h3>
-            <button type="button" class="link-btn" id="clear-symptoms-btn">נקה בחירה</button>
-          </div>
-          <div id="symptoms-grid" class="chip-grid" role="group" aria-label="בחירת תסמינים"></div>
+      <div class="quick-bar">
+        <div class="quick-bar-head">
+          <h2 id="advisor-heading">בחירה מהירה</h2>
+          <label class="ibs-pill-check">
+            <input type="checkbox" id="ibs-mode-toggle" checked />
+            <span>התאמת IBS (מעי רגיש)</span>
+          </label>
         </div>
-
-        <div class="control-card">
-          <div class="control-header">
-            <h3>2. שעה ביום ומצב קיבה</h3>
-            <button type="button" class="link-btn" id="clear-timing-btn">איפוס תזמון</button>
-          </div>
-          <div class="sub-label">מתי אתה נמצא עכשיו?</div>
-          <div id="time-grid" class="chip-grid" role="radiogroup" aria-label="שעה ביום"></div>
-
-          <div class="sub-label mt-md">מצב הקיבה</div>
-          <div id="stomach-grid" class="chip-grid stomach-row" role="radiogroup" aria-label="מצב קיבה"></div>
-        </div>
+        <div id="presets-grid" class="chip-grid" role="group" aria-label="תרחישים מהירים"></div>
       </div>
+
+      <details class="filters-drawer" id="filters-drawer" open>
+        <summary class="filters-summary">
+          <span>סינון מותאם אישית (תסמינים, שעה ביום ומצב קיבה)</span>
+          <span class="filters-badge" id="filters-summary-badge"></span>
+        </summary>
+        <div class="controls-grid">
+          <div class="control-card">
+            <div class="control-header">
+              <h3>תסמין / צורך היום</h3>
+              <button type="button" class="link-btn" id="clear-symptoms-btn">נקה</button>
+            </div>
+            <div id="symptoms-grid" class="chip-grid" role="group" aria-label="בחירת תסמינים"></div>
+          </div>
+
+          <div class="control-card">
+            <div class="control-header">
+              <h3>זמן ביום וקיבה</h3>
+              <button type="button" class="link-btn" id="clear-timing-btn">אפס</button>
+            </div>
+            <div id="time-grid" class="chip-grid" role="radiogroup" aria-label="שעה ביום"></div>
+            <div class="stomach-inline">
+              <span class="sub-label">קיבה:</span>
+              <div id="stomach-grid" class="chip-grid" role="radiogroup" aria-label="מצב קיבה"></div>
+            </div>
+          </div>
+        </div>
+      </details>
 
       <div id="alerts-container" class="alerts-stack" aria-live="polite"></div>
 
       <div class="results-section">
         <div class="results-header">
-          <h3 id="results-title">המלצות מותאמות</h3>
-          <span class="results-meta" id="results-meta"></span>
+          <div>
+            <h3 id="results-title">המלצות</h3>
+            <span class="results-meta" id="results-meta"></span>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="toggle-all-details-btn">הרחב הכל +</button>
         </div>
         <div id="results-now" class="cards-grid"></div>
       </div>
 
       <div id="results-later-wrap" class="results-section hidden">
         <div class="results-header">
-          <h3>מתאים לתסמינים — עדיף בזמן אחר</h3>
-          <span class="results-meta">תוספים שמתאימים לתסמינים שסימנת, אך אינם מומלצים לשעה או למצב הקיבה שנבחר</span>
+          <div>
+            <h3>מתאים לתסמין — עדיף בזמן אחר</h3>
+            <span class="results-meta">לא מומלץ לשעה או למצב הקיבה שנבחר</span>
+          </div>
         </div>
         <div id="results-later" class="cards-grid"></div>
       </div>
@@ -94,43 +107,43 @@
     <!-- TAB 2: DAILY SCHEDULE & INTERACTIONS -->
     <section id="tab-schedule" class="tab-panel" aria-labelledby="schedule-heading">
       <div class="panel-intro">
-        <h2 id="schedule-heading">סדר יום מוצע ללא התנגשויות</h2>
-        <p class="muted">חלוקה מאוזנת של כל 13 התוספים לאורך היום לפי ספיגה מיטבית, עומס מעי מופחת והפרדת מינרלים מתחרים.</p>
+        <h2 id="schedule-heading">סדר יום מוצע והתנגשויות</h2>
+        <p class="muted">חלוקה קצרה לאורך היום לפי ספיגה מיטבית והפרדת מינרלים.</p>
       </div>
       <div id="schedule-list" class="schedule-timeline"></div>
 
       <div class="interactions-section">
         <div class="panel-intro">
-          <h3>שילובים מועילים והתנגשויות בין התוספים</h3>
-          <p class="muted">עקרונות מדעיים וביולוגיים למניעת תחרות ספיגה, עומס על המעי וכפילות מינונים.</p>
+          <h3>שילובים והתנגשויות</h3>
+          <p class="muted">כללי בטיחות, ספיגה והפרדות בין 13 התוספים.</p>
         </div>
         <div id="interactions-grid" class="interactions-grid"></div>
       </div>
     </section>
 
-    <!-- TAB 3: WEEKLY / BI-WEEKLY ROTATION (ALL 13) -->
+    <!-- TAB 3: WEEKLY / BI-WEEKLY ROTATION -->
     <section id="tab-rotation" class="tab-panel" aria-labelledby="rotation-heading">
       <div class="panel-intro">
-        <h2 id="rotation-heading">תוכנית רוטציה שבועית (שבוע–שבועיים) לכל 13 התוספים</h2>
-        <p class="muted">כך משלבים את כל 13 התוספים בצורה בטוחה לאורך השבוע-שבועיים — כמוסה אחת בלבד (פרט לוויטמין D3), בלי להעמיס על המעי הרגיש ובלי כפילות אבץ.</p>
+        <h2 id="rotation-heading">רוטציה שבועית (שבוע–שבועיים)</h2>
+        <p class="muted">שימוש בכל 13 התוספים בצורה מאוזנת — כמוסה 1 (פרט ל-D3), בלי עומס על המעי ובלי כפילות אבץ.</p>
       </div>
 
       <div id="rotation-buckets" class="schedule-timeline"></div>
 
-      <div class="inventory-group">
-        <h3 class="group-title">טבלת ייחוס מהירה — כל 13 התוספים</h3>
-        <div id="reference-table" class="inventory-table-wrap"></div>
-      </div>
+      <details class="ref-drawer">
+        <summary class="ref-summary">טבלת ייחוס מלאה — כל 13 התוספים (לחץ להרחבה)</summary>
+        <div id="reference-table" class="inventory-table-wrap mt-sm"></div>
+      </details>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p>סימוני "נלקח היום" והעדפות ה-IBS נשמרים מקומית בדפדפן שלך בלבד (`localStorage`). האתר אינו מהווה תחליף לבירור רפואי; במקרה של שיעול מתמשך, מחלות חוזרות או שילוב עם תרופות יש להיוועץ ברופא.</p>
+      <p>שמירה מקומית בדפדפן בלבד. המידע תומך באורח חיים ואינו מחליף בדיקת רופא בשיעול מתמשך, מחלות חוזרות או שילוב עם תרופות.</p>
     </div>
   </footer>
 
-  <script src="data.js?v=3"></script>
-  <script src="app.js?v=3"></script>
+  <script src="data.js?v=4"></script>
+  <script src="app.js?v=4"></script>
 </body>
 </html>

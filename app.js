@@ -5,9 +5,12 @@
     selectedSymptoms: new Set(),
     selectedTime: null,
     selectedStomach: "any",
+    activePreset: null,
     ibsMode: true,
     activeTab: "advisor",
-    takenLog: {}
+    takenLog: {},
+    expandedCards: new Set(),
+    expandAll: false
   };
 
   function getTodayKey() {
@@ -69,11 +72,40 @@
     document.getElementById("kpi-taken-today").textContent = getTakenTodaySet().size;
   }
 
+  function applyPreset(preset) {
+    if (state.activePreset === preset.id) {
+      state.activePreset = null;
+      state.selectedSymptoms.clear();
+      state.selectedTime = null;
+      state.selectedStomach = "any";
+    } else {
+      state.activePreset = preset.id;
+      state.selectedSymptoms = new Set(preset.symptoms);
+      state.selectedTime = preset.time;
+      state.selectedStomach = preset.stomach;
+    }
+    renderControls();
+    renderResults();
+  }
+
   function renderControls() {
     const ibsCheckbox = document.getElementById("ibs-mode-toggle");
     if (ibsCheckbox) {
       ibsCheckbox.checked = state.ibsMode;
     }
+
+    const presetsGrid = document.getElementById("presets-grid");
+    presetsGrid.innerHTML = "";
+    QUICK_PRESETS.forEach((p) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      const isSelected = state.activePreset === p.id;
+      btn.className = "choice-btn preset-btn" + (isSelected ? " is-selected" : "");
+      btn.textContent = p.label;
+      btn.setAttribute("aria-pressed", isSelected ? "true" : "false");
+      btn.addEventListener("click", () => applyPreset(p));
+      presetsGrid.appendChild(btn);
+    });
 
     const symptomsGrid = document.getElementById("symptoms-grid");
     symptomsGrid.innerHTML = "";
@@ -84,6 +116,7 @@
       btn.textContent = sym.label;
       btn.setAttribute("aria-pressed", state.selectedSymptoms.has(sym.id) ? "true" : "false");
       btn.addEventListener("click", () => {
+        state.activePreset = null;
         if (state.selectedSymptoms.has(sym.id)) {
           state.selectedSymptoms.delete(sym.id);
         } else {
@@ -105,6 +138,7 @@
       btn.textContent = t.label;
       btn.setAttribute("aria-pressed", isSelected ? "true" : "false");
       btn.addEventListener("click", () => {
+        state.activePreset = null;
         state.selectedTime = isSelected ? null : t.id;
         renderControls();
         renderResults();
@@ -122,27 +156,41 @@
       btn.textContent = st.label;
       btn.setAttribute("aria-pressed", isSelected ? "true" : "false");
       btn.addEventListener("click", () => {
+        state.activePreset = null;
         state.selectedStomach = st.id;
         renderControls();
         renderResults();
       });
       stomachGrid.appendChild(btn);
     });
+
+    const filterBadge = document.getElementById("filters-summary-badge");
+    const activeParts = [];
+    if (state.selectedSymptoms.size > 0) activeParts.push(`${state.selectedSymptoms.size} תסמינים`);
+    if (state.selectedTime) {
+      const lbl = TIME_OPTIONS.find((x) => x.id === state.selectedTime)?.label;
+      if (lbl) activeParts.push(lbl);
+    }
+    if (state.selectedStomach !== "any") {
+      const lbl = STOMACH_OPTIONS.find((x) => x.id === state.selectedStomach)?.label;
+      if (lbl) activeParts.push(lbl);
+    }
+    filterBadge.textContent = activeParts.length > 0 ? activeParts.join(" · ") : "ללא סינון";
   }
 
   function isTimingCompatible(supp, timeId, stomachId) {
     if (stomachId === "empty" && supp.stomach === "full") {
-      return { ok: false, reason: "דורש קיבה מלאה / ארוחה" };
+      return { ok: false, reason: "דורש קיבה מלאה" };
     }
     if (stomachId === "full" && supp.stomach === "empty") {
-      return { ok: false, reason: "מומלץ על קיבה ריקה" };
+      return { ok: false, reason: "עדיף על קיבה ריקה" };
     }
     if (timeId) {
       if (supp.avoidTimes && supp.avoidTimes.includes(timeId)) {
-        return { ok: false, reason: "פחות מתאים לשעה זו (עדיף בשעות היום)" };
+        return { ok: false, reason: "עדיף בשעות היום" };
       }
       if (!supp.bestTimes.includes(timeId)) {
-        return { ok: false, reason: "מתאים יותר לשעה אחרת ביום" };
+        return { ok: false, reason: "מתאים יותר לשעה אחרת" };
       }
     }
     return { ok: true, reason: "" };
@@ -150,8 +198,8 @@
 
   function getStomachBadge(stomach) {
     if (stomach === "empty") return { text: "קיבה ריקה", cls: "tag-amber" };
-    if (stomach === "full") return { text: "עם ארוחה", cls: "tag-accent" };
-    return { text: "גמיש (ריקה/מלאה)", cls: "" };
+    if (stomach === "full") return { text: "עם אוכל", cls: "tag-accent" };
+    return { text: "גמיש", cls: "" };
   }
 
   function renderAlerts(recommendedIds) {
@@ -163,7 +211,7 @@
       const box = document.createElement("div");
       box.className = "alert-box alert-warning";
       box.innerHTML =
-        "<strong>המלצה רפואית חשובה (שיעול מתמשך + 4 וירוסים בחודשיים):</strong> התוספים תומכים בהתאוששות, אך שיעול שנמשך שבועיים אחרי רצף מחלות ויראליות מצריך בדיקת רופא משפחה (האזנה לריאות, שלילת ברונכיטיס/דלקת ריאות או אסתמה פוסט-ויראלית) ובדיקות דם לוויטמין D, פריטין/ברזל, B12 ואבץ.";
+        "<strong>המלצה רפואית (שיעול 2+ שבועות אחרי וירוסים):</strong> התוספים תומכים בהתאוששות, אך חשוב להשלים בדיקת רופא (ריאות) ובדיקות דם (ויטמין D, פריטין, B12 ואבץ).";
       container.appendChild(box);
     }
 
@@ -177,11 +225,11 @@
       const box = document.createElement("div");
       box.className = "alert-box alert-warning";
       box.innerHTML =
-        "<strong>התראת כפילות אבץ:</strong> אבץ פיקולינט (Swanson, 22 מ\"ג) ומגנזיום ביסגליצינאט + אבץ של Life מכילים שניהם אבץ. אין ליטול את שניהם באותו יום כדי למנוע עודף אבץ, גירוי מעי וירידה בספיגת נחושת.";
+        "<strong>כפילות אבץ:</strong> אבץ Swanson (22 מ\"ג) ומגנזיום+אבץ של Life מכילים שניהם אבץ — אין ליטול באותו יום.";
       container.appendChild(box);
     }
 
-    if (state.ibsMode || state.selectedSymptoms.has("ibs_flare")) {
+    if (state.ibsMode && (state.selectedSymptoms.size > 0 || state.selectedTime || state.selectedStomach !== "any")) {
       const cautionItems = recommendedIds
         .map((id) => SUPPLEMENTS.find((s) => s.id === id))
         .filter((s) => s && s.ibsStatus === "caution");
@@ -189,25 +237,9 @@
         const names = cautionItems.map((s) => s.name).join(" · ");
         const box = document.createElement("div");
         box.className = "alert-box alert-caution";
-        box.innerHTML = `<strong>התאמת IBS (יציאות מרובות):</strong> בתוצאות מופיעים תוספים הדורשים זהירות במעי רגיש (${names}). יש ליטול אותם רק עם ארוחה מוצקה, להמיס אבקות היטב, ובימי שלשול פעיל לשקול דילוג על כורכומין+ביופרין או פיצול מינון.`;
+        box.innerHTML = `<strong>דגש IBS:</strong> ${names} — רק עם ארוחה מוצקה (לדלג על כורכומין/ויטמין C בודד בימי שלשול פעיל).`;
         container.appendChild(box);
       }
-    }
-
-    if (recommendedIds.includes("curcumin")) {
-      const box = document.createElement("div");
-      box.className = "alert-box alert-caution";
-      box.innerHTML =
-        "<strong>שימת לב לביופרין (BioPerine):</strong> כורכומין עם ביופרין מומלץ עם ארוחה שומנית, אך ביופרין עשוי להשפיע על אנזימי כבד המפרקים תרופות מרשם. בנוסף, שילוב עם אומגה 3 וקוורצטין יוצר אפקט מדלל דם קל.";
-      container.appendChild(box);
-    }
-
-    if (recommendedIds.includes("probiotics") || recommendedIds.includes("l_glutamine")) {
-      const box = document.createElement("div");
-      box.className = "alert-box alert-caution";
-      box.innerHTML =
-        "<strong>הנחיית טמפרטורה:</strong> פרוביוטיקה ו-L-גלוטמין לוקחים עם מים קרים או בטמפרטורת החדר — לא עם משקה חם.";
-      container.appendChild(box);
     }
   }
 
@@ -216,6 +248,7 @@
     const isTaken = takenSet.has(supp.id);
     const stomachBadge = getStomachBadge(supp.stomach);
     const showIbs = state.ibsMode || state.selectedSymptoms.has("ibs_flare");
+    const isExpanded = state.expandAll || state.expandedCards.has(supp.id);
 
     const card = document.createElement("article");
     card.className = "supp-card" + (isTaken ? " is-taken" : "") + (options.isLater ? " is-later" : "");
@@ -224,11 +257,8 @@
       .map((sid) => SYMPTOMS.find((s) => s.id === sid)?.label)
       .filter(Boolean);
 
-    const ibsLabelMap = {
-      helpful: "תומך במעי (IBS)",
-      caution: "זהירות ב-IBS",
-      neutral: "עדין לרוב ב-IBS"
-    };
+    const ibsTagCls =
+      supp.ibsStatus === "helpful" ? "tag-accent" : supp.ibsStatus === "caution" ? "tag-amber" : "";
 
     const synergiesHtml = (supp.synergies || []).map((x) => `<li>${x}</li>`).join("");
     const conflictsHtml = (supp.conflicts || []).map((x) => `<li>${x}</li>`).join("");
@@ -238,51 +268,56 @@
         <div class="card-top">
           <div>
             <h4 class="card-title">${supp.name}</h4>
-            <div class="card-brand">${supp.brand} | ${supp.servingRule} (${supp.dosePerUnit})</div>
+            <div class="card-serving">${supp.servingRule} · ${supp.dosePerUnit}</div>
           </div>
-          <span class="tag ${stomachBadge.cls}">${stomachBadge.text}</span>
+          <div class="tags-col">
+            <span class="tag ${stomachBadge.cls}">${stomachBadge.text}</span>
+            ${showIbs && supp.ibsStatus !== "neutral" ? `<span class="tag ${ibsTagCls}">${supp.ibsTag}</span>` : ""}
+          </div>
         </div>
 
-        <div class="card-details mt-md">
-          ${
-            matchedLabels.length > 0
-              ? `<div class="detail-line"><strong>מתאים לתסמין:</strong> ${matchedLabels.join(" · ")}</div>`
-              : ""
-          }
-          ${
-            options.laterReason
-              ? `<div class="detail-line"><span class="tag tag-danger">${options.laterReason}</span></div>`
-              : ""
-          }
-          <div class="detail-line"><strong>אופן נטילה:</strong> ${supp.howToTake}</div>
-          ${
-            showIbs
-              ? `<div class="ibs-note-box ibs-note-${supp.ibsStatus}"><strong>${ibsLabelMap[supp.ibsStatus]}:</strong> ${supp.ibsNote}</div>`
-              : ""
-          }
-          <div class="detail-line muted">${supp.notes}</div>
+        <p class="card-short-summary">${supp.shortSummary}</p>
+        ${
+          matchedLabels.length > 0
+            ? `<div class="card-match-line"><strong>מתאים ל:</strong> ${matchedLabels.join(" · ")}</div>`
+            : ""
+        }
+        ${
+          options.laterReason
+            ? `<div class="mt-sm"><span class="tag tag-danger">${options.laterReason}</span></div>`
+            : ""
+        }
 
-          <details class="science-details">
-            <summary>מנגנון מדעי, ביולוגי, נטורופתי ושילובים</summary>
-            <div class="science-body">
-              <div><strong>ביולוגיה ומדע:</strong> ${supp.scienceMechanism}</div>
-              <div><strong>גישה נטורופתית:</strong> ${supp.naturopathicView}</div>
-              ${synergiesHtml ? `<div><strong>שילובים מועילים:</strong><ul>${synergiesHtml}</ul></div>` : ""}
-              ${conflictsHtml ? `<div><strong>התנגשויות והפרדות:</strong><ul>${conflictsHtml}</ul></div>` : ""}
-            </div>
-          </details>
-        </div>
+        <details class="science-details" ${isExpanded ? "open" : ""}>
+          <summary>הרחב מידע מדעי, IBS והתנגשויות</summary>
+          <div class="science-body">
+            <div><strong>מותג והנחיה:</strong> ${supp.brand} — ${supp.howToTake}</div>
+            <div class="ibs-note-box ibs-note-${supp.ibsStatus}"><strong>התאמה ל-IBS:</strong> ${supp.ibsNote}</div>
+            <div><strong>מדע וביולוגיה:</strong> ${supp.scienceMechanism}</div>
+            <div><strong>נטורופתיה:</strong> ${supp.naturopathicView}</div>
+            ${synergiesHtml ? `<div><strong>שילובים מועילים:</strong><ul>${synergiesHtml}</ul></div>` : ""}
+            ${conflictsHtml ? `<div><strong>התנגשויות והפרדות:</strong><ul>${conflictsHtml}</ul></div>` : ""}
+            <div class="muted">${supp.notes}</div>
+          </div>
+        </details>
       </div>
 
       <div class="card-footer">
-        <div class="stock-meta">
-          <div><strong>תדירות מוצעת:</strong> ${supp.weeklyFrequency}</div>
-        </div>
+        <div class="freq-meta">${supp.shortFreq}</div>
         <button type="button" class="btn ${isTaken ? "btn-taken" : "btn-primary"} take-btn">
           ${isTaken ? "נלקח היום ✓" : "לקחתי היום"}
         </button>
       </div>
     `;
+
+    const detailsEl = card.querySelector(".science-details");
+    detailsEl.addEventListener("toggle", () => {
+      if (detailsEl.open) {
+        state.expandedCards.add(supp.id);
+      } else {
+        state.expandedCards.delete(supp.id);
+      }
+    });
 
     card.querySelector(".take-btn").addEventListener("click", () => {
       toggleTakenToday(supp.id);
@@ -339,14 +374,14 @@
 
     if (!hasSymptoms && !hasTiming) {
       resultsTitle.textContent = "כל 13 התוספים";
-      resultsMeta.textContent = "בחר תסמינים או שעה ביום כדי לסנן המלצה ממוקדת";
+      resultsMeta.textContent = "בחר תרחיש מהיר או תסמין לסינון";
     } else {
-      resultsTitle.textContent = "מומלץ לקחת עכשיו";
-      resultsMeta.textContent = `${nowList.length} תוספים מתאימים לבחירה הנוכחית`;
+      resultsTitle.textContent = "מומלץ עכשיו";
+      resultsMeta.textContent = `${nowList.length} תוספים מתאימים`;
     }
 
     if (nowList.length === 0) {
-      nowContainer.innerHTML = `<div class="empty-state">לא נמצאו תוספים המתאימים בדיוק גם לתסמינים וגם לשעה/מצב הקיבה שנבחרו. בדוק את ההצעות לזמן אחר למטה או אפס את התזמון.</div>`;
+      nowContainer.innerHTML = `<div class="empty-state">אין תוסף שתואם בדיוק גם לתסמין וגם לתזמון שנבחר. בדוק למטה או לחץ "אפס".</div>`;
     } else {
       nowList.forEach((item) => {
         nowContainer.appendChild(
@@ -391,7 +426,6 @@
           return `
             <div class="slot-item">
               <div class="slot-item-name">${supp.name}</div>
-              <div class="slot-item-sub">${supp.brand} · ${supp.dosePerUnit}</div>
               <div class="slot-item-sub">${entry.note}</div>
             </div>
           `;
@@ -411,9 +445,9 @@
     const intGrid = document.getElementById("interactions-grid");
     if (intGrid) {
       const labelMap = {
-        conflict: "התנגשות — לא לקחת יחד",
-        caution: "זהירות / הפרדת זמנים",
-        synergy: "שילוב מועיל (סינרגיה)"
+        conflict: "התנגשות — לא יחד",
+        caution: "זהירות / הפרדה",
+        synergy: "שילוב מועיל"
       };
       intGrid.innerHTML = INTERACTIONS_GUIDE.map(
         (item) => `
@@ -442,7 +476,6 @@
           return `
             <div class="slot-item">
               <div class="slot-item-name">${supp.name}</div>
-              <div class="slot-item-sub">${supp.brand} · ${supp.dosePerUnit}</div>
               <div class="slot-item-sub">${entry.plan}</div>
             </div>
           `;
@@ -468,11 +501,10 @@
             <div class="muted">${s.brand}</div>
           </td>
           <td>
-            <div><strong>${s.servingRule}</strong></div>
-            <div class="muted">${s.dosePerUnit}</div>
+            <div><strong>${s.servingRule}</strong> (${s.dosePerUnit})</div>
           </td>
           <td><strong>${s.weeklyFrequency}</strong></td>
-          <td class="muted">${s.notes}</td>
+          <td class="muted">${s.shortSummary}</td>
         </tr>
       `
     ).join("");
@@ -483,8 +515,8 @@
           <tr>
             <th>תוסף ומותג</th>
             <th>מינון לנטילה</th>
-            <th>תדירות שבועית מומלצת</th>
-            <th>תפקיד והערות קליניות</th>
+            <th>תדירות שבועית</th>
+            <th>תפקיד עיקרי</th>
           </tr>
         </thead>
         <tbody>${rows}</tbody>
@@ -518,17 +550,31 @@
     }
 
     document.getElementById("clear-symptoms-btn").addEventListener("click", () => {
+      state.activePreset = null;
       state.selectedSymptoms.clear();
       renderControls();
       renderResults();
     });
 
     document.getElementById("clear-timing-btn").addEventListener("click", () => {
+      state.activePreset = null;
       state.selectedTime = null;
       state.selectedStomach = "any";
       renderControls();
       renderResults();
     });
+
+    const toggleAllBtn = document.getElementById("toggle-all-details-btn");
+    if (toggleAllBtn) {
+      toggleAllBtn.addEventListener("click", () => {
+        state.expandAll = !state.expandAll;
+        if (!state.expandAll) {
+          state.expandedCards.clear();
+        }
+        toggleAllBtn.textContent = state.expandAll ? "צמצם הכל -" : "הרחב הכל +";
+        renderResults();
+      });
+    }
   }
 
   function renderAll() {
