@@ -2,35 +2,56 @@
 <html lang="he" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1f5e4b" />
+  <meta name="description" content="מדריך אישי חכם לניהול 13 תוספי תזונה — התאמת IBS, מניעת התנגשויות, תזמון ומעקב יומי." />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+  <link rel="icon" href="./icons/icon-192.png" sizes="192x192" type="image/png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="תוספים" />
   <title>מדריך תוספים אישי</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
+  <div id="offline-banner" class="offline-banner hidden" role="status" aria-live="polite">
+    מצב אופליין — האפליקציה והמעקב עובדים מקומית במכשיר
+  </div>
+
   <header class="site-header">
     <div class="container header-inner">
       <div class="header-title-block">
         <h1>מדריך תוספים אישי</h1>
         <div class="header-subline">
-          <span>כלל קבוע: <strong>כמוסה 1 בלבד</strong> (פרט ל-D3: 2–3 קטנות)</span>
-          <span class="sep">|</span>
-          <span>מבוסס מחקר, ביולוגיה ונטורופתיה</span>
+          <span>כמוסה 1 בלבד</span>
+          <span class="sep">·</span>
+          <span>D3: 2–3 קטנות</span>
         </div>
       </div>
-      <div class="header-stats" aria-label="נתונים כלליים">
-        <div class="kpi-tile">
-          <span class="kpi-label">תוספים</span>
-          <strong class="kpi-value" id="kpi-total-types">13</strong>
-        </div>
-        <div class="kpi-tile">
+
+      <div class="header-actions" aria-label="פעולות ומעקב יומי">
+        <button type="button" class="btn-install hidden" id="install-app-btn" aria-label="התקן כאפליקציה">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12" />
+            <path d="m7 10 5 5 5-5" />
+            <path d="M5 21h14" />
+          </svg>
+          <span>התקן</span>
+        </button>
+
+        <button type="button" class="kpi-tile kpi-btn" id="open-today-btn" aria-haspopup="dialog" aria-controls="today-sheet">
           <span class="kpi-label">נלקחו היום</span>
           <strong class="kpi-value" id="kpi-taken-today">0</strong>
-        </div>
+        </button>
       </div>
     </div>
+
     <nav class="main-nav container" aria-label="ניווט ראשי">
       <button type="button" class="nav-tab is-active" data-tab="advisor">המלצה מהירה</button>
       <button type="button" class="nav-tab" data-tab="schedule">סדר יום והתנגשויות</button>
@@ -43,19 +64,37 @@
     <section id="tab-advisor" class="tab-panel is-active" aria-labelledby="advisor-heading">
       <div class="quick-bar">
         <div class="quick-bar-head">
-          <h2 id="advisor-heading">בחירה מהירה</h2>
-          <label class="ibs-pill-check">
-            <input type="checkbox" id="ibs-mode-toggle" checked />
-            <span>התאמת IBS (מעי רגיש)</span>
-          </label>
+          <h2 id="advisor-heading">מצב המעי היום</h2>
+          <div class="gut-segmented" role="radiogroup" aria-label="מצב המעי היום">
+            <button type="button" class="gut-btn is-selected" data-gut="calm_ibs" role="radio" aria-checked="true">
+              מעי רגוע (IBS)
+            </button>
+            <button type="button" class="gut-btn is-flare-opt" data-gut="flare_ibs" role="radio" aria-checked="false">
+              התלקחות IBS היום
+            </button>
+            <button type="button" class="gut-btn" data-gut="standard" role="radio" aria-checked="false">
+              רגיל
+            </button>
+          </div>
+        </div>
+
+        <div class="presets-head">
+          <span class="sub-label">בחירה מהירה</span>
         </div>
         <div id="presets-grid" class="chip-grid" role="group" aria-label="תרחישים מהירים"></div>
       </div>
 
       <details class="filters-drawer" id="filters-drawer" open>
         <summary class="filters-summary">
-          <span>סינון מותאם אישית (תסמינים, שעה ביום ומצב קיבה)</span>
-          <span class="filters-badge" id="filters-summary-badge"></span>
+          <span class="filters-summary-label">
+            <span>סינון מותאם אישית (תסמינים, שעה ביום ומצב קיבה)</span>
+          </span>
+          <span class="filters-summary-end">
+            <span class="filters-badge" id="filters-summary-badge"></span>
+            <svg class="chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </span>
         </summary>
         <div class="controls-grid">
           <div class="control-card">
@@ -80,6 +119,8 @@
         </div>
       </details>
 
+      <div id="active-filters-bar" class="active-filters-bar hidden" aria-label="סינונים פעילים"></div>
+
       <div id="alerts-container" class="alerts-stack" aria-live="polite"></div>
 
       <div class="results-section">
@@ -102,20 +143,33 @@
         </div>
         <div id="results-later" class="cards-grid"></div>
       </div>
+
+      <div id="excluded-wrap" class="excluded-section hidden">
+        <details class="excluded-drawer">
+          <summary class="excluded-summary">
+            <span>הוסתרו אוטומטית להיום (<span id="excluded-count">0</span>) — לצפייה בסיבה</span>
+            <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </summary>
+          <ul id="excluded-list" class="excluded-list"></ul>
+        </details>
+      </div>
     </section>
 
     <!-- TAB 2: DAILY SCHEDULE & INTERACTIONS -->
     <section id="tab-schedule" class="tab-panel" aria-labelledby="schedule-heading">
       <div class="panel-intro">
         <h2 id="schedule-heading">סדר יום מוצע והתנגשויות</h2>
-        <p class="muted">חלוקה קצרה לאורך היום לפי ספיגה מיטבית והפרדת מינרלים.</p>
+        <p class="muted">חלוקה לפי שעות ספיגה מיטבית, סימון מהיר של "לקחתי" והתאמה אוטומטית למצב המעי.</p>
       </div>
+      <div id="schedule-ibs-note" class="alert-box alert-caution hidden"></div>
       <div id="schedule-list" class="schedule-timeline"></div>
 
       <div class="interactions-section">
         <div class="panel-intro">
           <h3>שילובים והתנגשויות</h3>
-          <p class="muted">כללי בטיחות, ספיגה והפרדות בין 13 התוספים.</p>
+          <p class="muted">כללי בטיחות, ספיגה, אנזימי כבד והפרדות בין 13 התוספים.</p>
         </div>
         <div id="interactions-grid" class="interactions-grid"></div>
       </div>
@@ -125,13 +179,18 @@
     <section id="tab-rotation" class="tab-panel" aria-labelledby="rotation-heading">
       <div class="panel-intro">
         <h2 id="rotation-heading">רוטציה שבועית (שבוע–שבועיים)</h2>
-        <p class="muted">שימוש בכל 13 התוספים בצורה מאוזנת — כמוסה 1 (פרט ל-D3), בלי עומס על המעי ובלי כפילות אבץ.</p>
+        <p class="muted">מעקב אמיתי של 7 הימים האחרונים מול יעד שבועי — כמוסה 1 (פרט ל-D3), בלי עומס על המעי ובלי כפילות אבץ.</p>
       </div>
 
       <div id="rotation-buckets" class="schedule-timeline"></div>
 
       <details class="ref-drawer">
-        <summary class="ref-summary">טבלת ייחוס מלאה — כל 13 התוספים (לחץ להרחבה)</summary>
+        <summary class="ref-summary">
+          <span>טבלת ייחוס מלאה — כל 13 התוספים</span>
+          <svg class="chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </summary>
         <div id="reference-table" class="inventory-table-wrap mt-sm"></div>
       </details>
     </section>
@@ -139,11 +198,88 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <p>שמירה מקומית בדפדפן בלבד. המידע תומך באורח חיים ואינו מחליף בדיקת רופא בשיעול מתמשך, מחלות חוזרות או שילוב עם תרופות.</p>
+      <p>שמירה מקומית במכשיר בלבד. המידע תומך באורח חיים ואינו מחליף בדיקת רופא בשיעול מתמשך, מחלות חוזרות או שילוב עם תרופות מרשם.</p>
     </div>
   </footer>
 
-  <script src="data.js?v=5"></script>
-  <script src="app.js?v=5"></script>
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav class="bottom-nav" aria-label="ניווט תחתון">
+    <button type="button" class="bottom-nav-btn is-active" data-tab="advisor">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="m10 14 2-6 2 6-6-2h8" />
+      </svg>
+      <span>המלצות</span>
+    </button>
+    <button type="button" class="bottom-nav-btn" data-tab="schedule">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v5l3 2" />
+      </svg>
+      <span>סדר יום</span>
+    </button>
+    <button type="button" class="bottom-nav-btn" data-tab="rotation">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="4" width="18" height="17" rx="2" />
+        <path d="M8 2v4M16 2v4M3 10h18" />
+      </svg>
+      <span>רוטציה</span>
+    </button>
+  </nav>
+
+  <!-- Today's Taken Summary Sheet -->
+  <div id="today-sheet" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="today-sheet-title">
+    <div class="sheet-panel">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <div>
+          <h3 id="today-sheet-title">נלקחו היום</h3>
+          <span class="muted" id="today-sheet-subtitle"></span>
+        </div>
+        <button type="button" class="sheet-close-btn" id="close-today-sheet-btn" aria-label="סגור">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div id="today-sheet-body" class="sheet-body"></div>
+      <div class="sheet-footer">
+        <button type="button" class="btn btn-secondary btn-sm" id="reset-today-btn">אפס יום</button>
+        <button type="button" class="btn btn-primary btn-sm" id="done-today-sheet-btn">סגור</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- iOS Install Guide Modal -->
+  <div id="ios-install-modal" class="sheet-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ios-install-title">
+    <div class="sheet-panel">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h3 id="ios-install-title">התקנה למסך הבית (iPhone / iPad)</h3>
+        <button type="button" class="sheet-close-btn" id="close-ios-modal-btn" aria-label="סגור">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="sheet-body ios-steps">
+        <p class="ios-step"><strong>1.</strong> ב-Safari לחץ על כפתור <strong>השיתוף</strong> (ריבוע עם חץ כלפי מעלה) בתחתית המסך.</p>
+        <p class="ios-step"><strong>2.</strong> גלול מטה ובחר <strong>"הוספה למסך הבית"</strong> (Add to Home Screen).</p>
+        <p class="ios-step"><strong>3.</strong> אשר בלחיצה על <strong>"הוסף"</strong> — האפליקציה תיפתח במסך מלא וגם במצב אופליין.</p>
+      </div>
+      <div class="sheet-footer">
+        <button type="button" class="btn btn-primary btn-sm" id="ok-ios-modal-btn">הבנתי</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast with Undo -->
+  <div id="app-toast" class="app-toast hidden" role="status" aria-live="polite">
+    <span id="toast-message"></span>
+    <button type="button" id="toast-undo-btn" class="toast-undo-btn hidden">בטל</button>
+  </div>
+
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
 </body>
 </html>

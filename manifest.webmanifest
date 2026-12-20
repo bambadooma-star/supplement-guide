@@ -1,0 +1,59 @@
+{
+  "id": "./",
+  "name": "מדריך תוספים אישי",
+  "short_name": "תוספים",
+  "description": "מדריך אישי חכם לתוספי תזונה, תזמון, התאמת IBS ומניעת התנגשויות",
+  "lang": "he",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#f7f6f2",
+  "theme_color": "#1f5e4b",
+  "categories": ["health", "lifestyle", "medical"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "יום רגיש במעי (IBS)",
+      "short_name": "IBS",
+      "description": "סינון מהיר של תוספים עדינים למעי בזמן התלקחות",
+      "url": "./?preset=ibs_day",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "סדר יום",
+      "short_name": "סדר יום",
+      "description": "תזמון התוספים לאורך היום וסימון מהיר",
+      "url": "./?tab=schedule",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "רוטציה שבועית",
+      "short_name": "רוטציה",
+      "description": "תכנון שבועי ומעקב 7 ימים אחרונים",
+      "url": "./?tab=rotation",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

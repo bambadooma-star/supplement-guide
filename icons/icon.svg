@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="מדריך תוספים אישי">
+  <rect width="512" height="512" rx="112" fill="#1f5e4b"/>
+  <g transform="translate(243 269) rotate(-38)">
+    <!-- Cream upper half of capsule -->
+    <path d="M -52 -5 L -52 -59 A 52 52 0 0 1 52 -59 L 52 -5 Z" fill="#f7f6f2"/>
+    <!-- Soft sage lower half of capsule -->
+    <path d="M -52 5 L 52 5 L 52 59 A 52 52 0 0 1 -52 59 Z" fill="#a7d7c5"/>
+    <!-- Highlight pill line -->
+    <line x1="-22" y1="-69" x2="-22" y2="-28" stroke="#ffffff" stroke-width="9" stroke-linecap="round" opacity="0.9"/>
+  </g>
+  <!-- Crisp botanical leaf beside capsule with knockout ring -->
+  <path d="M 285 349 C 266 286, 304 236, 381 245 C 392 313, 353 360, 285 349 Z"
+        fill="#f7f6f2" stroke="#1f5e4b" stroke-width="20" stroke-linejoin="round"/>
+  <path d="M 304 334 Q 332 299 362 268" fill="none" stroke="#1f5e4b" stroke-width="8" stroke-linecap="round"/>
+</svg>
