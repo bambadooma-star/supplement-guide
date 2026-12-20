@@ -1,4 +1,4 @@
-const CACHE_NAME = "supplement-guide-v6";
+const CACHE_NAME = "supplement-guide-v7";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
@@ -17,7 +17,11 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(CACHE_NAME)
-      .then((cache) => cache.addAll(PRECACHE_URLS))
+      .then((cache) =>
+        cache.addAll(
+          PRECACHE_URLS.map((url) => new Request(url, { cache: "reload" }))
+        )
+      )
       .then(() => self.skipWaiting())
   );
 });
@@ -73,8 +77,17 @@ self.addEventListener("fetch", (event) => {
   // Only handle same-origin requests with Network-First + Cache Fallback
   if (url.origin !== self.location.origin) return;
 
+  // Revalidate HTML/CSS/JS with the network when online so GitHub Pages updates immediately
+  const fetchOptions =
+    request.mode === "navigate" ||
+    url.pathname.endsWith(".css") ||
+    url.pathname.endsWith(".js") ||
+    url.pathname.endsWith(".html")
+      ? { cache: "no-cache" }
+      : undefined;
+
   event.respondWith(
-    fetch(request)
+    fetch(request, fetchOptions)
       .then((response) => {
         if (response && response.ok) {
           const copy = response.clone();

@@ -1166,9 +1166,12 @@
     // Service Worker registration
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {
-          // Non-fatal in restricted contexts
-        });
+        navigator.serviceWorker
+          .register("./sw.js")
+          .then((reg) => reg.update())
+          .catch(() => {
+            // Non-fatal in restricted contexts
+          });
       });
     }
 
