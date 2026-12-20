@@ -83,6 +83,11 @@ button:active:not(:disabled) {
   font-size: 0.88rem;
 }
 
+.ltr-num {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
 /* Offline Banner */
 .offline-banner {
   background: var(--amber-bg);

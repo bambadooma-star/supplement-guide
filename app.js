@@ -710,6 +710,14 @@
     }
   }
 
+  function fixRtlRanges(text) {
+    if (!text) return "";
+    return String(text).replace(
+      /\d[\d,.]*\s*[–-]\s*\d[\d,.]*×?/g,
+      (m) => `<span class="ltr-num">${m}</span>`
+    );
+  }
+
   function buildSupplementCard(supp, options = {}) {
     const takenSet = getTakenTodaySet();
     const isTaken = takenSet.has(supp.id);
@@ -742,7 +750,7 @@
         <div class="card-top">
           <div class="card-title-wrap">
             <h4 class="card-title">${supp.name}</h4>
-            <div class="card-serving">${supp.servingRule} · ${supp.dosePerUnit}</div>
+            <div class="card-serving">${fixRtlRanges(supp.servingRule)} · ${fixRtlRanges(supp.dosePerUnit)}</div>
           </div>
           <div class="tags-col">
             <span class="tag ${stomachBadge.cls}">${stomachBadge.text}</span>
@@ -750,7 +758,7 @@
           </div>
         </div>
 
-        <p class="card-short-summary">${supp.shortSummary}</p>
+        <p class="card-short-summary">${fixRtlRanges(supp.shortSummary)}</p>
         ${
           matchedLabels.length > 0
             ? `<div class="card-match-line"><strong>מתאים ל:</strong> ${matchedLabels.join(" · ")}</div>`
@@ -759,25 +767,27 @@
         ${
           options.laterReason
             ? `<div class="mt-sm"><span class="tag tag-danger">${options.laterReason}</span></div>`
+            : options.clockHint
+            ? `<div class="mt-sm"><span class="tag tag-amber">לא לשעה זו: ${options.clockHint}</span></div>`
             : ""
         }
 
         <details class="science-details" ${isExpanded ? "open" : ""}>
           <summary>הרחב מידע מדעי, IBS והתנגשויות</summary>
           <div class="science-body">
-            <div><strong>מותג והנחיה:</strong> ${supp.brand} — ${supp.howToTake}</div>
-            <div class="ibs-note-box ibs-note-${supp.ibsStatus === "avoid_flare" ? "caution" : supp.ibsStatus}"><strong>התאמה ל-IBS:</strong> ${supp.ibsNote}</div>
-            <div><strong>מדע וביולוגיה:</strong> ${supp.scienceMechanism}</div>
-            <div><strong>נטורופתיה:</strong> ${supp.naturopathicView}</div>
-            ${synergiesHtml ? `<div><strong>שילובים מועילים:</strong><ul>${synergiesHtml}</ul></div>` : ""}
-            ${conflictsHtml ? `<div><strong>התנגשויות והפרדות:</strong><ul>${conflictsHtml}</ul></div>` : ""}
-            <div class="muted">${supp.notes}</div>
+            <div><strong>מותג והנחיה:</strong> ${supp.brand} — ${fixRtlRanges(supp.howToTake)}</div>
+            <div class="ibs-note-box ibs-note-${supp.ibsStatus === "avoid_flare" ? "caution" : supp.ibsStatus}"><strong>התאמה ל-IBS:</strong> ${fixRtlRanges(supp.ibsNote)}</div>
+            <div><strong>מדע וביולוגיה:</strong> ${fixRtlRanges(supp.scienceMechanism)}</div>
+            <div><strong>נטורופתיה:</strong> ${fixRtlRanges(supp.naturopathicView)}</div>
+            ${synergiesHtml ? `<div><strong>שילובים מועילים:</strong><ul>${fixRtlRanges(synergiesHtml)}</ul></div>` : ""}
+            ${conflictsHtml ? `<div><strong>התנגשויות והפרדות:</strong><ul>${fixRtlRanges(conflictsHtml)}</ul></div>` : ""}
+            <div class="muted">${fixRtlRanges(supp.notes)}</div>
           </div>
         </details>
       </div>
 
       <div class="card-footer">
-        <div class="freq-meta">${supp.shortFreq}</div>
+        <div class="freq-meta">${fixRtlRanges(supp.shortFreq)}</div>
         <button type="button" class="btn ${isTaken ? "btn-taken" : "btn-primary"} take-btn" aria-pressed="${isTaken ? "true" : "false"}">
           ${isTaken ? "נלקח היום ✓" : "לקחתי היום"}
         </button>
@@ -821,19 +831,32 @@
     if (!hasSymptoms && !hasTiming) {
       resultsTitle.textContent = flareActive ? "מתאימים להיום (התלקחות IBS)" : "תוספים זמינים להיום";
       resultsMeta.textContent = `${nowList.length} תוספים מוצגים`;
+    } else if (hasSymptoms && !hasTiming) {
+      resultsTitle.textContent = "מתאים לתסמין (לפי שעות היום)";
+      resultsMeta.textContent = `${nowList.length} תוספים מתאימים · לא מסונן לפי שעה`;
     } else {
       resultsTitle.textContent = "מומלץ עכשיו";
       resultsMeta.textContent = `${nowList.length} תוספים מתאימים`;
     }
 
+    const realClockSlot = getCurrentTimeSlot();
+
     if (nowList.length === 0) {
       nowContainer.innerHTML = `<div class="empty-state">אין תוסף שתואם בדיוק גם לתסמין, למצב המעי וגם לתזמון שנבחר. בדוק למטה או אפס סינונים.</div>`;
     } else {
       nowList.forEach((item) => {
+        let clockHint = "";
+        if (!hasTiming) {
+          const clockCompat = isTimingCompatible(item.supp, realClockSlot, "any");
+          if (!clockCompat.ok) {
+            clockHint = clockCompat.reason;
+          }
+        }
         nowContainer.appendChild(
           buildSupplementCard(item.supp, {
             matchedSymptomIds: item.matchedSymptomIds,
-            isLater: false
+            isLater: false,
+            clockHint
           })
         );
       });
@@ -1015,10 +1038,10 @@
             <div class="slot-item rotation-item">
               <div class="slot-item-info">
                 <div class="slot-item-name">${supp.name}</div>
-                <div class="slot-item-sub">${entry.plan}</div>
+                <div class="slot-item-sub">${fixRtlRanges(entry.plan)}</div>
               </div>
               <span class="tag weekly-badge ${isMet ? "tag-accent" : ""}">
-                השבוע: ${count}× / ${entry.weeklyTarget}
+                השבוע: <span class="ltr-num">${count}× / ${entry.weeklyTarget}</span>
               </span>
             </div>
           `;
@@ -1044,10 +1067,10 @@
             <div class="muted">${s.brand}</div>
           </td>
           <td>
-            <div><strong>${s.servingRule}</strong> (${s.dosePerUnit})</div>
+            <div><strong>${fixRtlRanges(s.servingRule)}</strong> (${fixRtlRanges(s.dosePerUnit)})</div>
           </td>
-          <td><strong>${s.shortFreq}</strong></td>
-          <td class="muted">${s.shortSummary}</td>
+          <td><strong>${fixRtlRanges(s.shortFreq)}</strong></td>
+          <td class="muted">${fixRtlRanges(s.shortSummary)}</td>
         </tr>
       `
     ).join("");
