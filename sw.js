@@ -1,4 +1,4 @@
-const CACHE_NAME = "supplement-guide-v8";
+const CACHE_NAME = "supplement-guide-v9";
 const PRECACHE_URLS = [
   "./",
   "./index.html",

@@ -1,4 +1,5 @@
 const SYMPTOMS = [
+  { id: "high_cholesterol", label: "כולסטרול גבוה (LDL / שומנים)" },
   { id: "cough_post_viral", label: "שיעול / פוסט-ויראלי" },
   { id: "ibs_flare", label: "מעי רגיש / יציאות (IBS)" },
   { id: "shoulder_joint", label: "כאב כתף / גידים" },
@@ -43,6 +44,13 @@ const QUICK_PRESETS = [
     symptoms: [],
     time: "after_lunch",
     stomach: "full"
+  },
+  {
+    id: "cholesterol",
+    label: "כולסטרול גבוה (LDL ושומנים)",
+    symptoms: ["high_cholesterol"],
+    time: null,
+    stomach: "any"
   },
   {
     id: "cough",
@@ -97,7 +105,15 @@ const SUPPLEMENTS = [
     stomach: "full",
     bestTimes: ["after_breakfast", "after_lunch"],
     avoidTimes: ["before_sleep"],
-    symptoms: ["cough_post_viral", "allergy", "immune"],
+    symptoms: ["cough_post_viral", "allergy", "immune", "high_cholesterol"],
+    cholesterolProfile: {
+      tier: 2,
+      tierLabel: "עדיפות 2 · הגנה מחמצון LDL",
+      targets: ["oxLDL", "אנדותל"],
+      summary: "נוגד חמצון המגן על חלקיקי LDL מפני חמצון (oxLDL — השלב המרכזי בהיווצרות רובד טרשתי) ותומך בגמישות כלי הדם. זהירות חובה בנטילת סטטינים.",
+      statinCaution: true,
+      statinReason: "קוורצטין מעכב CYP3A4, P-gp ונשאי OATP ועלול לשנות רמות סטטינים בדם — דורש אישור רופא או רוקח."
+    },
     howToTake: "כמוסה אחת בלבד עם ארוחה המכילה שומן בריא לשיפור הספיגה (בשעות הבוקר או הצהריים).",
     notes: "נוגד חמצון מסיס שומן התומך בייצוב דרכי הנשימה ובהתאוששות מתגובתיות אלרגית/פוסט-ויראלית. יש להפסיק 1–2 שבועות לפני ניתוח.",
     ibsStatus: "neutral",
@@ -267,7 +283,14 @@ const SUPPLEMENTS = [
     stomach: "full",
     bestTimes: ["after_breakfast", "after_lunch"],
     avoidTimes: ["before_sleep"],
-    symptoms: ["immune", "mood", "fatigue"],
+    symptoms: ["immune", "mood", "fatigue", "high_cholesterol"],
+    cholesterolProfile: {
+      tier: 3,
+      tierLabel: "עדיפות 3 · בסיס מטבולי",
+      targets: ["איזון בחוסר D3", "תמיכה בנוטלי סטטינים"],
+      summary: "תיקון חוסר בוויטמין D3 מקושר לשיפור מתון ב-LDL ובטריגליצרידים, ומסייע להפחתת סיכון לכאבי שרירים אצל נוטלי סטטינים.",
+      statinCaution: false
+    },
     howToTake: "2–3 טבליות קטנות (800–1,200 יחב\"ל) עם ארוחה המכילה שומן, רצוי בבוקר או בצהריים.",
     notes: "החריג היחיד לכלל הכמוסה האחת — הטבליות קטנות. 800–1,200 יחב\"ל הוא מינון תחזוקה יומי; כדאי לבדוק רמת 25(OH)D בדם לאיתור חוסר אמיתי.",
     ibsStatus: "neutral",
@@ -295,7 +318,14 @@ const SUPPLEMENTS = [
     stomach: "full",
     bestTimes: ["after_dinner", "before_sleep"],
     avoidTimes: [],
-    symptoms: ["sleep", "stress", "strength_recovery"],
+    symptoms: ["sleep", "stress", "strength_recovery", "high_cholesterol"],
+    cholesterolProfile: {
+      tier: 3,
+      tierLabel: "עדיפות 3 · תמיכה מטבולית",
+      targets: ["רגישות לאינסולין", "יחס TG/HDL"],
+      summary: "מווסת טבעי עדין של האנזים HMG-CoA reductase ומשפר רגישות לאינסולין, במיוחד אם קיים חוסר במגנזיום. במעי רגוע בלבד ולא ביום אבץ Swanson.",
+      statinCaution: false
+    },
     howToTake: "כמוסה אחת בלבד אחרי ארוחת ערב או עם נשנוש קטן (מכילה אבץ!). אם B6 גורם לחלומות חיים — לקחת מיד אחרי ארוחת ערב ולא צמוד לשינה.",
     notes: "לבדוק על התווית: (1) כמות האבץ וויטמין B6, (2) שמדובר בביסגליצינאט טהור (Unbuffered) ללא מגנזיום אוקסיד מוסתר בעל אפקט משלשל.",
     ibsStatus: "avoid_flare",
@@ -336,7 +366,14 @@ const SUPPLEMENTS = [
       "before_sleep"
     ],
     avoidTimes: [],
-    symptoms: ["ibs_flare", "immune"],
+    symptoms: ["ibs_flare", "immune", "high_cholesterol"],
+    cholesterolProfile: {
+      tier: 1,
+      tierLabel: "עדיפות 1 · ליבה (בטוח ל-IBS)",
+      targets: ["LDL", "כולסטרול כללי"],
+      summary: "זני Lactobacillus ו-Bifidobacterium מייצרים אנזים BSH המפריש מלחי מרה בצואה ומאלץ את הכבד למשוך LDL מהדם. מתאים לשימוש יומי רציף וגם בהתלקחות IBS.",
+      statinCaution: false
+    },
     howToTake: "כמוסה אחת בלבד עם מים קרים או פושרים, מיד לפני או עם ארוחה קלה (עוזר למתן חומציות קיבה).",
     notes: "לבדוק על האריזה אם מדובר ב-LactoBif 5, 30 או 100 מיליארד CFU. במינון גבוה (100B) ייתכנו גזים או נפיחות חולפים בהתחלה — להתחיל יום-כן יום-לא; בנפיחות מתמשכת כדאי לבחון מול רופא חשד ל-SIBO.",
     ibsStatus: "helpful",
@@ -390,7 +427,14 @@ const SUPPLEMENTS = [
     stomach: "full",
     bestTimes: ["after_breakfast", "after_lunch"],
     avoidTimes: ["before_sleep"],
-    symptoms: ["immune", "cough_post_viral", "shoulder_joint"],
+    symptoms: ["immune", "cough_post_viral", "shoulder_joint", "high_cholesterol"],
+    cholesterolProfile: {
+      tier: 2,
+      tierLabel: "עדיפות 2 · תמיכה ישירה",
+      targets: ["LDL מתון", "oxLDL", "טריגליצרידים"],
+      summary: "תומך בהמרת כולסטרול למלחי מרה (7α-hydroxylase) ובמניעת חמצון LDL; מטה-אנליזות מראות ירידה קלה ב-LDL ובטריגליצרידים. במעי רגוע בלבד.",
+      statinCaution: false
+    },
     howToTake: "כמוסה או טבלייה אחת בלבד עם ארוחה מלאה, רק בימים שבהם המעי רגוע.",
     notes: "לוודא על האריזה אם 1,000 מ\"ג הם ביחידה בודדת. הפורמולה 'לא חומצית' (Buffered Ascorbate) מגינה על הקיבה מצרבת — לא על המעי הגס משלשול אוסמוטי. בהיסטוריה של אבני כליה (אוקסלט) יש להיוועץ ברופא.",
     ibsStatus: "avoid_flare",
@@ -419,7 +463,14 @@ const SUPPLEMENTS = [
     stomach: "full",
     bestTimes: ["after_breakfast", "after_lunch", "after_dinner"],
     avoidTimes: [],
-    symptoms: ["shoulder_joint", "strength_recovery", "mood"],
+    symptoms: ["shoulder_joint", "strength_recovery", "mood", "high_cholesterol"],
+    cholesterolProfile: {
+      tier: 1,
+      tierLabel: "עדיפות 1 · ליבה",
+      targets: ["טריגליצרידים", "יחס TG/HDL", "דלקת כלי דם"],
+      summary: "החזק ביותר במלאי להורדת טריגליצרידים, שיפור יחס TG/HDL ואיכות חלקיקי LDL (אינו מוריד LDL-C ישירות, אך מפחית סיכון דלקתי בכלי הדם).",
+      statinCaution: false
+    },
     howToTake: "כמוסה אחת בלבד באמצע הארוחה העיקרית המוצקה. לשמור במקום קריר וחשוך או במקרר למניעת חמצון.",
     notes: "לרוב כמוסה אחת מרוכזת מספיקה לבסיס יומי. בהתלקחות חריפה עם שלשול שומני (Steatorrhea) כדאי להשהות זמנית. להפסיק 1–2 שבועות לפני ניתוח.",
     ibsStatus: "caution",
@@ -447,7 +498,15 @@ const SUPPLEMENTS = [
     stomach: "full",
     bestTimes: ["after_lunch", "after_dinner"],
     avoidTimes: [],
-    symptoms: ["shoulder_joint", "strength_recovery"],
+    symptoms: ["shoulder_joint", "strength_recovery", "high_cholesterol"],
+    cholesterolProfile: {
+      tier: 1,
+      tierLabel: "עדיפות 1 · ליבה",
+      targets: ["LDL", "טריגליצרידים", "oxLDL"],
+      summary: "מחקרים מראים הפחתה מתונה ב-LDL ובטריגליצרידים, הפחתת חמצון LDL (oxLDL) ודלקת כלי דם — במעי רגוע בלבד ובאישור רופא בנטילת סטטינים.",
+      statinCaution: true,
+      statinReason: "ביופרין מעכב CYP3A4 ו-P-gp ועלול להעלות משמעותית רמות סטטינים (כגון אטורבסטטין וסימבסטטין) בדם ולהגביר סיכון לכאבי שרירים."
+    },
     howToTake: "כמוסה אחת בלבד באמצע ארוחה המכילה שומן, ורק בימים רגועים במעי.",
     notes: "דורש זהירות יתרה: להימנע באבני מרה/חסימת דרכי מרה ובהיסטוריה של אבני כליה (אוקסלט). ביופרין מעכב CYP3A4/P-gp (תרופות מרשם). להפסיק 1–2 שבועות לפני ניתוח.",
     ibsStatus: "avoid_flare",
@@ -619,6 +678,16 @@ const INTERACTIONS_GUIDE = [
     type: "synergy",
     title: "סינרגיית כתף: קולגן + ויטמין C + אימון מדורג",
     detail: "לקיחה עקבית יומית ו-45–60 דקות לפני העמסת גיד הכתף. (במחקרי שיא סינתזה נעשה שימוש ב-10–15 גרם + 50 מ\"ג ויטמין C.)"
+  },
+  {
+    type: "caution",
+    title: "סטטינים (תרופות לכולסטרול) מול כורכומין עם ביופרין וקוורצטין",
+    detail: "סטטינים נפוצים כמו אטורבסטטין (ליפיטור) וסימבסטטין מתפרקים דרך CYP3A4. ביופרין וקוורצטין מעכבים CYP3A4 ו-P-gp ועלולים להעלות את רמת הסטטין בדם ולהגביר סיכון לכאבי שרירים — בנטילת סטטינים יש להפעיל את מתג הסטטינים באתר ולאשר מול רופא/רוקח."
+  },
+  {
+    type: "synergy",
+    title: "פרוטוקול כולסטרול מהמלאי הקיים (אומגה 3 + פרוביוטיקה + כורכומין/קוורצטין)",
+    detail: "שילוב מנגנונים משלים: פרוביוטיקה (הפרשת מלחי מרה ו-LDL), אומגה 3 (טריגליצרידים ויחס TG/HDL), וכורכומין/קוורצטין (הפחתת LDL וחמצון oxLDL בימים רגועים וללא סטטינים). שימו לב: בטא-גלוקן שמרים (200 מ\"ג) אינו מחליף בטא-גלוקן משיבולת שועל (3 גרם סיב מסיס) להורדת LDL."
   },
   {
     type: "synergy",

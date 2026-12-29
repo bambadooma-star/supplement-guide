@@ -547,6 +547,130 @@ details[open] > summary .chevron {
   margin-right: 4px;
 }
 
+/* Cholesterol Context Bar & Statin Toggle */
+.cholesterol-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-lg);
+  padding: 10px 14px;
+  margin-bottom: 12px;
+}
+
+.cholesterol-bar-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cholesterol-bar-info strong {
+  font-size: 0.92rem;
+  color: var(--accent);
+}
+
+.statin-toggle-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  padding: 7px 12px;
+  min-height: 38px;
+  font-family: inherit;
+  font-size: 0.83rem;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.statin-toggle-btn:hover {
+  border-color: var(--danger-border);
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.statin-toggle-btn.is-active {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #ffffff;
+}
+
+.statin-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  flex-shrink: 0;
+}
+
+.statin-toggle-btn.is-active .statin-dot {
+  background: #ffffff;
+}
+
+/* Cholesterol Priority Badges & Card Summary */
+.tag-tier-1 {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.tag-tier-2 {
+  background: var(--info-bg);
+  border-color: var(--info-border);
+  color: var(--info);
+}
+
+.tag-tier-3 {
+  background: var(--surface-alt);
+  border-color: var(--border-strong);
+  color: var(--text-muted);
+}
+
+.chol-box {
+  margin-top: 8px;
+  background: #f6faf8;
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-md);
+  padding: 8px 10px;
+}
+
+.chol-metrics-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 5px;
+}
+
+.chol-metric-pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--accent-border);
+  color: var(--accent);
+}
+
+.chol-metric-pill.is-statin-warn {
+  background: var(--amber-bg);
+  border-color: var(--amber-border);
+  color: var(--amber);
+}
+
+.chol-summary {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text);
+  line-height: 1.45;
+}
+
 /* Alerts */
 .alerts-stack {
   display: flex;

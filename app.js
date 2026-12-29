@@ -9,6 +9,7 @@
     activePreset: null,
     gutMode: "calm_ibs", // "calm_ibs" | "flare_ibs" | "standard"
     baseGutMode: "calm_ibs",
+    statinMode: false,
     activeTab: "advisor",
     takenLog: {},
     expandedCards: new Set(),
@@ -71,6 +72,9 @@
         if (["calm_ibs", "standard"].includes(parsed.baseGutMode)) {
           state.baseGutMode = parsed.baseGutMode;
         }
+        if (typeof parsed.statinMode === "boolean") {
+          state.statinMode = parsed.statinMode;
+        }
         return;
       }
 
@@ -97,7 +101,8 @@
         JSON.stringify({
           takenLog: state.takenLog,
           gutMode: state.gutMode,
-          baseGutMode: state.baseGutMode
+          baseGutMode: state.baseGutMode,
+          statinMode: state.statinMode
         })
       );
     } catch {
@@ -254,11 +259,13 @@
     const selectedTime = params.selectedTime !== undefined ? params.selectedTime : state.selectedTime;
     const selectedStomach = params.selectedStomach || state.selectedStomach;
     const gutMode = params.gutMode || getEffectiveGutMode();
+    const statinMode = params.statinMode !== undefined ? params.statinMode : state.statinMode;
     const takenSet = params.takenSet || getTakenTodaySet();
 
     const hasSymptoms = selectedSymptoms.size > 0;
     const hasTiming = Boolean(selectedTime) || selectedStomach !== "any";
     const flareActive = gutMode === "flare_ibs" || selectedSymptoms.has("ibs_flare");
+    const cholesterolActive = selectedSymptoms.has("high_cholesterol");
 
     const nowList = [];
     const laterList = [];
@@ -285,7 +292,21 @@
         return;
       }
 
-      // Hard rule 2: Daily mutual exclusion (Zinc Swanson <-> Magnesium Life)
+      // Hard rule 2: Statin mode hides CYP3A4/P-gp inhibitors (curcumin with bioperine, quercetin)
+      if (statinMode && supp.cholesterolProfile && supp.cholesterolProfile.statinCaution) {
+        if (shouldShowExcluded) {
+          excludedList.push({
+            supp,
+            reason:
+              supp.cholesterolProfile.statinReason ||
+              "מעכב CYP3A4 / P-gp ועלול לשנות רמות סטטינים בדם — דורש אישור רופא.",
+            category: "statin"
+          });
+        }
+        return;
+      }
+
+      // Hard rule 3: Daily mutual exclusion (Zinc Swanson <-> Magnesium Life)
       const blocker = getExclusiveBlocker(supp, takenSet);
       if (blocker) {
         if (shouldShowExcluded) {
@@ -309,13 +330,21 @@
       }
     });
 
-    // Stable sorting: prioritize helpful IBS items in IBS modes, then match count, then original order.
+    // Stable sorting: in cholesterol mode prioritize cholesterol tier (1 -> 2 -> 3),
+    // then helpful IBS items in IBS modes, then match count, then original order.
     // Never re-sort by isTaken so tapping "לקחתי היום" does not teleport cards under the thumb.
     const ibsRank = { helpful: 3, neutral: 2, caution: 1, avoid_flare: 0 };
     const prioritizeIbs = flareActive || gutMode === "calm_ibs";
     const originalIndex = new Map(SUPPLEMENTS.map((s, idx) => [s.id, idx]));
 
     const sortEntries = (a, b) => {
+      if (cholesterolActive) {
+        const tierA = a.supp.cholesterolProfile ? a.supp.cholesterolProfile.tier : 99;
+        const tierB = b.supp.cholesterolProfile ? b.supp.cholesterolProfile.tier : 99;
+        if (tierA !== tierB) {
+          return tierA - tierB;
+        }
+      }
       if (prioritizeIbs && ibsRank[b.supp.ibsStatus] !== ibsRank[a.supp.ibsStatus]) {
         return ibsRank[b.supp.ibsStatus] - ibsRank[a.supp.ibsStatus];
       }
@@ -328,7 +357,7 @@
     nowList.sort(sortEntries);
     laterList.sort(sortEntries);
 
-    return { nowList, laterList, excludedList, flareActive, hasSymptoms };
+    return { nowList, laterList, excludedList, flareActive, cholesterolActive, hasSymptoms };
   }
 
   function getStomachBadge(stomach) {
@@ -647,6 +676,47 @@
       );
     }
 
+    // 1b. High cholesterol & statins clinical guidance
+    const cholesterolActive = state.selectedSymptoms.has("high_cholesterol");
+    if (cholesterolActive) {
+      if (state.statinMode) {
+        addAlert(
+          container,
+          "alert-info",
+          "מצב סטטינים פעיל:",
+          "כורכומין עם ביופרין וקוורצטין הוסתרו אוטומטית (עיכוב CYP3A4/P-gp). פרוביוטיקה, אומגה 3, ויטמין C (במעי רגוע), מגנזיום ו-D3 זמינים בהתאם למצב המעי."
+        );
+      } else {
+        addAlert(
+          container,
+          "alert-warning",
+          "בנטילת סטטינים (כגון אטורבסטטין / סימבסטטין):",
+          "כורכומין עם ביופרין וקוורצטין מעכבים CYP3A4 ועלולים להעלות את רמת הסטטין בדם ולהגביר סיכון לכאבי שרירים — אם אתה נוטל סטטינים, הפעל את המתג למעלה."
+        );
+      }
+
+      addAlert(
+        container,
+        "alert-neutral",
+        "למה בטא-גלוקן הקיים לא מופיע כאן?",
+        "התוסף שלך הוא בטא-גלוקן 1-3, 1-6 משמרים (200 מ\"ג) למערכת החיסון — להבדיל מבטא-גלוקן משיבולת שועל (3 גרם סיב מסיס), השפעתו על LDL זניחה."
+      );
+
+      addAlert(
+        container,
+        "alert-info",
+        "שגרה מומלצת מהמלאי הקיים:",
+        "בסיס יומי: פרוביוטיקה + אומגה 3 (+ D3). חיזוק ל-LDL ו-oxLDL במעי רגוע (וללא סטטינים): כורכומין 2–3× בשבוע, קוורצטין 3–5× וויטמין C 3–4×. התוספים תומכים בהפחתה מתונה ואינם מחליפים סיבים מסיסים בתזונה, פעילות גופנית ומעקב בדיקות דם."
+      );
+    } else if (state.statinMode) {
+      addAlert(
+        container,
+        "alert-info",
+        "מצב סטטינים פעיל:",
+        "כורכומין עם ביופרין וקוורצטין מוסתרים אוטומטית למניעת התנגשות CYP3A4 עם תרופות לכולסטרול."
+      );
+    }
+
     // 2. Persistent cough medical check alert
     if (state.selectedSymptoms.has("cough_post_viral")) {
       addAlert(
@@ -741,6 +811,17 @@
         : "";
 
     const showIbsTag = showIbs && supp.ibsStatus !== "neutral" && supp.ibsTag;
+    const chol = options.showCholesterol ? supp.cholesterolProfile : null;
+    const cholTierCls = chol
+      ? chol.tier === 1
+        ? "tag-tier-1"
+        : chol.tier === 2
+        ? "tag-tier-2"
+        : "tag-tier-3"
+      : "";
+    const cholTargetsHtml = chol
+      ? chol.targets.map((t) => `<span class="chol-metric-pill">${t}</span>`).join("")
+      : "";
 
     const synergiesHtml = (supp.synergies || []).map((x) => `<li>${x}</li>`).join("");
     const conflictsHtml = (supp.conflicts || []).map((x) => `<li>${x}</li>`).join("");
@@ -753,12 +834,20 @@
             <div class="card-serving">${fixRtlRanges(supp.servingRule)} · ${fixRtlRanges(supp.dosePerUnit)}</div>
           </div>
           <div class="tags-col">
+            ${chol ? `<span class="tag ${cholTierCls}">${chol.tierLabel}</span>` : ""}
             <span class="tag ${stomachBadge.cls}">${stomachBadge.text}</span>
             ${showIbsTag ? `<span class="tag ${ibsTagCls}">${supp.ibsTag}</span>` : ""}
           </div>
         </div>
 
-        <p class="card-short-summary">${fixRtlRanges(supp.shortSummary)}</p>
+        ${
+          chol
+            ? `<div class="chol-box">
+                <div class="chol-metrics-row">${cholTargetsHtml}${chol.statinCaution ? `<span class="chol-metric-pill is-statin-warn">זהירות בסטטינים</span>` : ""}</div>
+                <p class="chol-summary">${fixRtlRanges(chol.summary)}</p>
+              </div>`
+            : `<p class="card-short-summary">${fixRtlRanges(supp.shortSummary)}</p>`
+        }
         ${
           matchedLabels.length > 0
             ? `<div class="card-match-line"><strong>מתאים ל:</strong> ${matchedLabels.join(" · ")}</div>`
@@ -823,7 +912,17 @@
     const excludedCount = document.getElementById("excluded-count");
     const excludedListEl = document.getElementById("excluded-list");
 
-    const { nowList, laterList, excludedList, flareActive } = evaluateSupplements();
+    const { nowList, laterList, excludedList, flareActive, cholesterolActive } = evaluateSupplements();
+
+    const cholBar = document.getElementById("cholesterol-context-bar");
+    const statinBtn = document.getElementById("statin-mode-toggle");
+    if (cholBar) {
+      cholBar.classList.toggle("hidden", !cholesterolActive && !state.statinMode);
+    }
+    if (statinBtn) {
+      statinBtn.classList.toggle("is-active", state.statinMode);
+      statinBtn.setAttribute("aria-checked", state.statinMode ? "true" : "false");
+    }
 
     nowContainer.innerHTML = "";
     laterContainer.innerHTML = "";
@@ -831,6 +930,9 @@
     if (!hasSymptoms && !hasTiming) {
       resultsTitle.textContent = flareActive ? "מתאימים להיום (התלקחות IBS)" : "תוספים זמינים להיום";
       resultsMeta.textContent = `${nowList.length} תוספים מוצגים`;
+    } else if (cholesterolActive && !hasTiming) {
+      resultsTitle.textContent = "תוספים מתאימים לכולסטרול גבוה (מדורגים לפי עדיפות)";
+      resultsMeta.textContent = `${nowList.length} מתוך 13 תוספים קיימים · ממוין מעדיפות 1 ל-3`;
     } else if (hasSymptoms && !hasTiming) {
       resultsTitle.textContent = "מתאים לתסמין (לפי שעות היום)";
       resultsMeta.textContent = `${nowList.length} תוספים מתאימים · לא מסונן לפי שעה`;
@@ -856,7 +958,8 @@
           buildSupplementCard(item.supp, {
             matchedSymptomIds: item.matchedSymptomIds,
             isLater: false,
-            clockHint
+            clockHint,
+            showCholesterol: cholesterolActive
           })
         );
       });
@@ -869,7 +972,8 @@
           buildSupplementCard(item.supp, {
             matchedSymptomIds: item.matchedSymptomIds,
             isLater: true,
-            laterReason: item.timing.reason
+            laterReason: item.timing.reason,
+            showCholesterol: cholesterolActive
           })
         );
       });
@@ -885,11 +989,17 @@
       excludedList.forEach(({ supp, reason, category }) => {
         const li = document.createElement("li");
         li.className = `excluded-item is-${category}`;
-        const label = category === "conflict" ? "כפילות" : "התלקחות IBS";
+        const label =
+          category === "conflict"
+            ? "כפילות"
+            : category === "statin"
+            ? "סטטינים (CYP3A4)"
+            : "התלקחות IBS";
+        const tagCls = category === "ibs" ? "tag-amber" : "tag-danger";
         li.innerHTML = `
           <div class="excluded-item-head">
             <strong>${supp.name}</strong>
-            <span class="tag ${category === "conflict" ? "tag-danger" : "tag-amber"}">${label}</span>
+            <span class="tag ${tagCls}">${label}</span>
           </div>
           <p class="excluded-item-reason">${reason}</p>
         `;
@@ -921,10 +1031,20 @@
     const flareActive = isFlareActive();
 
     if (noteEl) {
+      const notes = [];
       if (flareActive) {
+        notes.push(
+          "<strong>התאמה להתלקחות IBS:</strong> תוספים שמעמיסים על המעי (כורכומין, ויטמין C, קריאטין, מגנזיום+אבץ) הוסתרו מהלו\"ז הפעיל להיום."
+        );
+      }
+      if (state.statinMode) {
+        notes.push(
+          "<strong>מצב סטטינים פעיל:</strong> כורכומין עם ביופרין וקוורצטין הוסתרו מהלו\"ז (עיכוב CYP3A4)."
+        );
+      }
+      if (notes.length > 0) {
         noteEl.classList.remove("hidden");
-        noteEl.innerHTML =
-          "<strong>התאמה להתלקחות IBS:</strong> תוספים שמעמיסים על המעי (כורכומין, ויטמין C, קריאטין, מגנזיום+אבץ) הוסתרו מהלו\"ז הפעיל להיום.";
+        noteEl.innerHTML = notes.join("<br />");
       } else {
         noteEl.classList.add("hidden");
       }
@@ -942,6 +1062,9 @@
         const supp = findSupplement(entry.id);
         if (!supp) return false;
         if (flareActive && supp.ibsStatus === "avoid_flare") return false;
+        if (state.statinMode && supp.cholesterolProfile && supp.cholesterolProfile.statinCaution) {
+          return false;
+        }
         return true;
       });
 
@@ -1277,6 +1400,19 @@
       });
     });
 
+    document.getElementById("statin-mode-toggle")?.addEventListener("click", () => {
+      state.statinMode = !state.statinMode;
+      saveState();
+      vibrateLight();
+      renderResults();
+      renderSchedule();
+      showToast(
+        state.statinMode
+          ? "מצב סטטינים הופעל — כורכומין וקוורצטין הוסתרו"
+          : "מצב סטטינים כובה"
+      );
+    });
+
     document.getElementById("clear-symptoms-btn").addEventListener("click", () => {
       state.activePreset = null;
       state.selectedSymptoms.clear();
@@ -1413,6 +1549,7 @@
     getStateSnapshot: () => ({
       gutMode: state.gutMode,
       effectiveGutMode: getEffectiveGutMode(),
+      statinMode: state.statinMode,
       selectedSymptoms: Array.from(state.selectedSymptoms),
       selectedTime: state.selectedTime,
       selectedStomach: state.selectedStomach,
